@@ -1,6 +1,6 @@
 {
- "version": 16,
+ "version": 17,
  "app": 1,
- "sha256": "cd853e2f2398ee3baa533f264ebf2122806f81d605b6068e625932a7237bb1ca",
- "notes": "Version 16 : correctif d'affichage en portrait sur la route (bandeau de vitesse qui recouvrait le menu)."
+ "sha256": "a1eb5ea1c6d3680e237f39e66ecc78ecad25d24ad6a64dcb85d5d901e57985cb",
+ "notes": "Version 17 : volant tactile à gauche et pédales à droite par défaut ; affichage portrait corrigé."
 }
