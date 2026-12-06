@@ -1,6 +1,6 @@
 {
- "version": 28,
+ "version": 29,
  "app": 1,
- "sha256": "43a01d983932ad12e6f681ec97e2d5734344e302250a941dfb33d1086fad1a8d",
- "notes": "V28 : nouveau fourgon de départ mid-poly texturé (roues, portes, rétros, galerie, pare-buffle), champs en sillons, son coupé en arrière-plan."
+ "sha256": "1dbcf78cda1bd9985ab48ac9b99771632b52650203ad29a471e4ce149239c401",
+ "notes": "V29 : carte de France, trajet automatique sur la carte (durée et carburant selon la distance), marqueurs à icônes, filtre des lieux, fourgon V28."
 }

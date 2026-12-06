@@ -273,7 +273,7 @@ body.road.st-volant #pedals,body.road.st-inclinaison #pedals{justify-content:fle
  <div id="wheelpad" aria-label="Volant tactile"><i></i></div>
  <div id="pedals"><div id="p_turn"><button id="p_left" aria-label="Tourner à gauche">◀</button><button id="p_right" aria-label="Tourner à droite">▶</button></div><div><button id="p_brake" aria-label="Frein et marche arrière">▼</button><button id="p_gas" aria-label="Accélérer">▲</button></div></div>
 </div>
-<section id="map" class="plate overlay" aria-label="Carte" hidden><div class="row"><h3 class="grow">Carte</h3><button id="mapclear">Effacer le GPS</button><button id="mapclose" class="acid">Retour</button></div><canvas id="mapcv" width="640" height="640" aria-label="Carte de la région"></canvas><small>Touche la carte pour poser un marqueur et calculer l’itinéraire.</small></section>
+<section id="map" class="plate overlay" aria-label="Carte" hidden><div class="row"><h3 class="grow">Carte</h3><button id="mapview">France</button><select id="mapfilter" aria-label="Filtre des lieux"><option value="tout">Lieux et spots</option><option value="spots">Spots seuls</option><option value="services">Services seuls</option></select><button id="mapclear">Effacer le GPS</button><button id="mapclose" class="acid">Retour</button></div><canvas id="mapcv" width="640" height="640" aria-label="Carte de la région"></canvas><div id="mapinfo" class="row" hidden><span id="maptxt" class="grow"></span><button id="mapgo" class="acid">Y aller</button></div><small>Touche un spot connu pour le rejoindre en trajet automatique (durée selon la distance), ou un point libre pour poser un marqueur GPS.</small></section>
 <section id="sheet" class="plate overlay" aria-label="Fiche du spot" hidden><div class="row"><h3 class="grow" id="sheettitle"></h3><button id="sheetclose" class="acid">Retour</button></div><div id="sheetbody"></div></section>
 <section id="ask" class="plate overlay" role="alertdialog" hidden><h3 id="asktitle"></h3><p id="asktext"></p><div class="row"><button id="askno" class="grow">Rester</button><button id="askyes" class="acid grow"></button></div></section>
 <section id="officer" class="plate" role="alertdialog" aria-label="Contrôle" hidden><b id="officerwho"></b><p id="officertext"></p><div id="officerbtns"></div></section>
@@ -513,7 +513,7 @@ class Renderer{
  /* texture de carrosserie du fourgon (matière 8) ; une texture grise sert tant qu'elle n'est pas chargée */
  blankTex(){if(!this._blank){const gl=this.gl,t=this._blank=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([110,108,80,255]))}return this._blank}
  setVanTexture(img){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
   const ax=gl.getExtension('EXT_texture_filter_anisotropic');if(ax)gl.texParameterf(gl.TEXTURE_2D,ax.TEXTURE_MAX_ANISOTROPY_EXT,4);this.vanTex=t}
  /* ajoute une instance pour l'image courante */
  put(mesh,mat,tint){mesh.list.push(mat,tint||WHITE)}
@@ -1122,7 +1122,7 @@ const Perf={show:false,frames:[],left:0,report:'',acc:0,n:0,
   if(this.left<=0||document.hidden||dt<=0)return;this.frames.push(dt);if((this.left-=dt)<=0)this.finish()},
  finish(){const f=this.frames.slice().sort((a,b)=>b-a),total=f.reduce((a,b)=>a+b,0),worst=f.slice(0,Math.max(1,Math.round(f.length/100))),gl=R.gl,
    dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-  this.report=['TRIBE — mesure de fluidité','Version : 28','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
+  this.report=['TRIBE — mesure de fluidité','Version : 29','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
    'Images par seconde (1 % les plus lentes) : '+(worst.length/worst.reduce((a,b)=>a+b,0)).toFixed(1),
    'Qualité : '+S.quality+' · rendu '+cvs.width+' × '+cvs.height,
    'Objets : '+S.items.length+' · teufeurs : '+people.length+' · fête : '+(S.party?'oui':'non'),'Puce graphique : '+gpu,'Appareil : '+navigator.userAgent].join('\n');
@@ -1352,6 +1352,13 @@ const Env={cache:{},
 const NODES={G:[0,200],A:[0,140],V:[-90,100],S:[-170,60],J:[60,40],F:[150,0],C:[190,-80],K:[-60,-60],H:[-80,-180]};
 const ROADS=[['G','A','road'],['A','V','road'],['V','S','road'],['A','J','road'],['J','F','road'],['F','C','dirt'],['J','K','road'],['K','H','road'],['K','S','road']];
 const ROAD_W={road:8,dirt:5};
+/* carte de France (vue nationale) : contour simplifié et villes principales (longitude, latitude) ; la région jouable est fictive */
+const FR_OUT=[[2.55,51.09],[1.85,50.95],[1.6,50.7],[1.55,50.2],[0.1,49.5],[-1.3,49.7],[-1.5,48.65],[-2,48.65],[-3,48.8],[-4.5,48.6],[-4.7,48],[-3.4,47.7],[-3.1,47.5],[-2.2,47.25],[-2.2,46.9],[-1.15,46.15],[-1.1,45.6],[-1.2,44.7],[-1.55,43.5],[-1.78,43.37],[0,42.75],[3,42.45],[3.2,43.1],[3.7,43.4],[4.5,43.4],[5.4,43.3],[6,43.1],[7.2,43.7],[7.5,43.78],[7,44.2],[6.8,45.1],[7,45.9],[6.1,46.2],[6.4,46.5],[7.6,47.6],[8.2,48.9],[6.4,49.5],[5.8,49.5],[4.8,50.1],[4.2,50.3],[3.2,50.8]];
+const FR_CORSE=[[8.6,42.95],[9.4,43],[9.5,42.3],[9.4,41.4],[8.8,41.6],[8.6,42.3]];
+const FR_CITIES=[['Paris',2.35,48.85],['Lille',3.06,50.63],['Strasbourg',7.75,48.58],['Lyon',4.83,45.76],['Marseille',5.37,43.3],['Toulouse',1.44,43.6],['Bordeaux',-.58,44.84],['Nantes',-1.55,47.22],['Rennes',-1.68,48.11],['Dijon',5.04,47.32],['Nice',7.26,43.7],['Brest',-4.49,48.39]];
+const FR_HOME=['Vallée de la Lure',6.5,47.68];
+const frKm=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dp=(b[1]-a[1])*r,h=Math.sin(dp/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const SPOT_ICON={garage:'🏠',foret:'🌲',hangar:'🔊'};
 const SPOTS={
  garage:{node:'G',name:'Garage personnel',known:true,sheet:{Superficie:'120 m²','Capacité d’accueil':'80 personnes',Accès:'Rue goudronnée, tous véhicules',Sol:'Dalle béton',Relief:'Plat',Acoustique:'Murs proches, léger écho','Exposition au vent':'Faible','Risques météo':'Faibles',Stationnement:'Devant l’atelier',Camping:'Impossible','Zone de construction':'12 × 10 m',Propriétaire:'Chez toi ; les voisins veillent'},grade:5},
  foret:{node:'C',name:'Clairière des Sapins',mission:['x_foret','L’appel de la forêt',250],hint:'À l’est, au bout de la route, un chemin de terre s’enfonce dans les bois.',sheet:{Superficie:'2 500 m²','Capacité d’accueil':'220 personnes',Accès:'Chemin de terre, lent pour les camions',Sol:'Terre et herbe',Relief:'Presque plat, collines autour',Acoustique:'La végétation absorbe le son','Exposition au vent':'Faible à moyenne','Risques météo':'Brume le matin ; boue (pluie pas encore simulée)',Stationnement:'En lisière',Camping:'Possible sous les arbres','Zone de construction':'Grande, autour du centre',Propriétaire:'Commune fictive de Val-Fictif'},grade:8},
@@ -1437,16 +1444,16 @@ const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,ste
  /* poids et volume du matériel emporté */
  load(){if(S.mode!=='histoire')return{kg:0,m3:0};let kg=0,m3=0;for(const t of Object.keys(CARGO_KG)){const n=ConfiscationSystem.owned(t);kg+=CARGO_KG[t]*n;m3+=CAT[t].w*CAT[t].h*CAT[t].d*n}return{kg,m3}},
  /* quitter un terrain : tout retourne dans le camion */
- depart(confirmed){if(this.active||Law.blockLeave())return false;Sound.init();const placedN=S.items.filter(i=>!i.fixed).length,from=SPOTS[S.env]?S.env:'garage';
+ depart(confirmed,trip){if(this.active||Law.blockLeave())return false;Sound.init();const placedN=S.items.filter(i=>!i.fixed).length,from=SPOTS[S.env]?S.env:'garage';
   if(S.mode==='histoire'){
    if(placedN&&StorySystem.current()?.id==='propre'&&S.env==='foret'){UI.toast('Mission « Terrain propre » : range d’abord ton matériel objet par objet.');return false}
-   if(placedN&&!confirmed){const c=this.load();this.ask('Charger le camion et partir ?',placedN+' objet(s) à ranger. Chargement : '+Math.round(c.kg)+' kg sur '+VAN.kg+' · '+c.m3.toFixed(1)+' m³ sur '+VAN.m3+'.','Charger et partir',()=>this.depart(true));return false}}
+   if(placedN&&!confirmed){const c=this.load();this.ask('Charger le camion et partir ?',placedN+' objet(s) à ranger. Chargement : '+Math.round(c.kg)+' kg sur '+VAN.kg+' · '+c.m3.toFixed(1)+' m³ sur '+VAN.m3+'.','Charger et partir',()=>this.depart(true,trip));return false}}
   cancel();if(S.party)toggleParty();if(Sound.playing)Sound.pause();
   if(S.mode==='histoire'){S.items=[];S.links=[];S.gens={};StorySystem.state.unloaded=false}else S.sites[S.env]={items:S.items,links:S.links,gens:S.gens};
   if(S.mode!=='histoire'){S.items=[];S.links=[];S.gens={}}
   const old=this.state,d=newDrive(SPOTS[from].node);d.fuel=old.fuel;d.lights=old.lights;d.cockpit=old.cockpit;S.drive=d;
   S.env='route';S.trips={};S.undo=[];people.length=particles.length=guests.length=0;this.v=0;this.look=0;this.left=from;
-  $('sites').hidden=true;this.enterScene();changed();save();return true},
+  $('sites').hidden=true;this.enterScene();changed();save();if(trip)this.startTrip(trip);return true},
  enterScene(){Env.sync();document.body.classList.add('road');$('catalog').hidden=true;$('panel').hidden=true;cam.mode='drive';cam.turn=false;this.shown='';if(this.state.foot){cam.mode='walk';cam.pos=[this.state.px,1.7,this.state.pz];cam.fy=this.state.h+Math.PI;cam.fp=-.05}},
  /* entrer sur un terrain depuis la route */
  arrive(id){const d=this.state;if(!this.active||!SPOTS[id])return false;this.v=0;d.foot=false;
@@ -1554,8 +1561,8 @@ const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,ste
  /* petite confirmation dans le jeu */
  ask(title,text,yes,fn){$('asktitle').textContent=title;$('asktext').textContent=text;$('askyes').textContent=yes;$('askyes').onclick=()=>{$('ask').hidden=true;fn()};$('ask').hidden=false},
  /* carte : routes, zones explorées, spots connus, marqueur et itinéraire */
- openMap(){cancel();$('sites').hidden=true;$('map').hidden=false;this.drawMap()},
- drawMap(){const c=$('mapcv'),g=c.getContext('2d'),N=c.width,k=N/640,P=(x,z)=>[(x+320)*k,(z+320)*k];
+ openMap(){cancel();$('sites').hidden=true;$('map').hidden=false;this.setView('region')},
+ drawMap(){if(this.view==='france')return this.drawFrance();const c=$('mapcv'),g=c.getContext('2d'),N=c.width,k=N/640,P=(x,z)=>[(x+320)*k,(z+320)*k];
   const line=(pts,col,w,dash=[])=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](...P(...p)));g.stroke();g.setLineDash([])};
   g.fillStyle='#16210f';g.fillRect(0,0,N,N);
   for(const[a,b,kind]of ROADS)line([NODES[a],NODES[b]],kind==='road'?'#9a9a94':'#a0764a',kind==='road'?5:3,kind==='road'?[]:[6,4]);
@@ -1563,12 +1570,54 @@ const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,ste
   const seen=new Set(S.atlas.seen);g.fillStyle='rgba(4,6,4,.72)';for(let i=-8;i<8;i++)for(let j=-8;j<8;j++)if(S.mode==='histoire'&&!seen.has(i+','+j)&&![-1,0,1].some(a=>[-1,0,1].some(b=>seen.has((i+a)+','+(j+b))))){const[x,y]=P(i*40,j*40);g.fillRect(x,y,40*k+1,40*k+1)}
   const goal=this.goal(),here=this.active?this.where():NODES[SPOTS[S.env]?.node||'G'];if(goal)line(routeTo(here,goal),'#a6ff00',3);
   g.font='bold 13px sans-serif';g.textAlign='center';
-  const pin=(x,z,col,label)=>{const[a,b]=P(x,z);g.fillStyle=col;g.beginPath();g.arc(a,b,6,0,7);g.fill();g.fillStyle='#f2f2ea';g.fillText(label,clamp(a,70,N-70),b-10)};
-  pin(...STATION,'#ffb000','Station-service');pin(-95,100,'#8d9499','Village');
-  for(const id of Object.keys(SPOTS))if(S.atlas.found[id]||S.mode!=='histoire')pin(...NODES[SPOTS[id].node],'#a6ff00',this.spotName(id));
-  if(S.atlas.marker)pin(...S.atlas.marker,'#ff2bd6','Marqueur');
+  const ft=$('mapfilter').value,badge=(a,b,col,ico,label)=>{g.fillStyle='#0d0f12';g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.arc(a,b,15,0,7);g.fill();g.stroke();g.font='15px sans-serif';g.fillStyle='#f2f2ea';g.textBaseline='middle';g.fillText(ico,a,b+1);g.textBaseline='alphabetic';
+   g.font='bold 13px sans-serif';const w=g.measureText(label).width+14,lx=clamp(a,w/2+4,N-w/2-4),ly=b+20;g.fillStyle='rgba(13,15,18,.85)';g.beginPath();g.roundRect(lx-w/2,ly,w,20,8);g.fill();g.fillStyle='#f2f2ea';g.fillText(label,lx,ly+14)};
+  const pin=(x,z,col,label,ico)=>{const[a,b]=P(x,z);badge(a,b,col,ico||'📍',label)};
+  if(ft!=='spots'){pin(...STATION,'#ffb000','Station-service','⛽');pin(-95,100,'#8d9499','Village','🏘')}
+  if(ft!=='services')for(const id of Object.keys(SPOTS))if(S.atlas.found[id]||S.mode!=='histoire'){const sel=this.sel===id;pin(...NODES[SPOTS[id].node],sel?'#fff':'#a6ff00',this.spotName(id),SPOT_ICON[id]||'🎛')}
+  if(S.atlas.marker)pin(...S.atlas.marker,'#ff2bd6','Marqueur','📌');
   const[px,pz]=P(...here),h=this.active?this.state.h:0;g.save();g.translate(px,pz);g.rotate(Math.PI-h);g.fillStyle='#27d3ff';g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(-7,8);g.closePath();g.fill();g.restore()},
- mapTap(e){const r=$('mapcv').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640-320,z=(e.clientY-r.top)/r.height*640-320;S.atlas.marker=[Math.round(x),Math.round(z)];this.setTarget('marker');this.drawMap()},
+ /* vue nationale : contour de la France, ville et région jouable ; seules les régions construites sont accessibles */
+ frP(lon,lat){return[(lon+5.4)*.695*58+16,(51.4-lat)*58+20]},
+ drawFrance(){const c=$('mapcv'),g=c.getContext('2d'),N=c.width,P=(lo,la)=>this.frP(lo,la);
+  g.fillStyle='#0b1822';g.fillRect(0,0,N,N);g.strokeStyle='rgba(120,160,190,.12)';g.lineWidth=1;for(let i=0;i<N;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,N);g.moveTo(0,i);g.lineTo(N,i);g.stroke()}
+  for(const poly of[FR_OUT,FR_CORSE]){g.beginPath();poly.forEach((p,i)=>g[i?'lineTo':'moveTo'](...P(...p)));g.closePath();g.fillStyle='#1c2b16';g.fill();g.strokeStyle='#4d6b3a';g.lineWidth=3;g.stroke()}
+  g.textAlign='center';g.font='bold 13px sans-serif';
+  const dot=(x,y,col,r,label,dim)=>{g.globalAlpha=dim?.55:1;g.fillStyle='#0d0f12';g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+   if(label){const w=g.measureText(label).width+12,lx=clamp(x,w/2+4,N-w/2-4);g.fillStyle='rgba(13,15,18,.8)';g.beginPath();g.roundRect(lx-w/2,y+r+4,w,19,7);g.fill();g.fillStyle='#f2f2ea';g.fillText(label,lx,y+r+18)}g.globalAlpha=1};
+  for(const[n,lo,la]of FR_CITIES)dot(...P(lo,la),'#6d7780',6,n,true);
+  const[hx,hy]=P(FR_HOME[1],FR_HOME[2]);g.strokeStyle='rgba(166,255,0,.35)';g.lineWidth=2;g.beginPath();g.arc(hx,hy,26,0,7);g.stroke();dot(hx,hy,this.sel==='home'?'#fff':'#a6ff00',14,FR_HOME[0]);g.font='15px sans-serif';g.fillStyle='#f2f2ea';g.textBaseline='middle';g.fillText('🏠',hx,hy+1);g.textBaseline='alphabetic'},
+ frTap(e){const r=$('mapcv').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640,y=(e.clientY-r.top)/r.height*640,near=(lo,la)=>{const[a,b]=this.frP(lo,la);return Math.hypot(x-a,y-b)<22};
+  if(near(FR_HOME[1],FR_HOME[2])){this.sel='home';$('maptxt').textContent=FR_HOME[0]+' : ta région. Touche « Ouvrir la région » pour la voir en détail.';$('mapgo').textContent='Ouvrir la région';$('mapgo').hidden=false;$('mapinfo').hidden=false;this.drawMap();return}
+  const city=FR_CITIES.find(([n,lo,la])=>near(lo,la));
+  if(city){this.sel=null;const km=Math.round(frKm([FR_HOME[1],FR_HOME[2]],[city[1],city[2]]));$('maptxt').textContent=city[0]+' : pas encore construit · '+km+' km de ta région, environ '+(km/90).toFixed(1).replace('.',',')+' h de route (indicatif). Non accessible pour l’instant.';$('mapgo').hidden=true;$('mapinfo').hidden=false;this.drawMap();return}
+  this.sel=null;$('mapinfo').hidden=true;this.drawMap()},
+ setView(v){this.view=v;this.sel=null;$('mapinfo').hidden=true;$('mapgo').textContent='Y aller';$('mapview').textContent=v==='france'?'Région':'France';$('mapfilter').hidden=v==='france';$('mapclear').hidden=v==='france';this.drawMap()},
+ mapTap(e){if(this.trip)return;if(this.view==='france')return this.frTap(e);const r=$('mapcv').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640-320,z=(e.clientY-r.top)/r.height*640-320;
+  const hit=Object.keys(SPOTS).filter(id=>S.atlas.found[id]||S.mode!=='histoire').find(id=>Math.hypot(x-NODES[SPOTS[id].node][0],z-NODES[SPOTS[id].node][1])<20);
+  if(hit){this.sel=hit;S.atlas.target=hit;this.info();this.drawMap();save();return}
+  this.sel=null;$('mapinfo').hidden=true;S.atlas.marker=[Math.round(x),Math.round(z)];this.setTarget('marker');this.drawMap()},
+ /* trajet automatique : durée et carburant selon la distance, le camion se déplace sur la carte */
+ hereXZ(){return this.active?this.where():NODES[SPOTS[S.env]?.node||'G']},
+ plan(from,goal){const path=routeTo(from,goal);let u=0,sec=0;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],d=Math.hypot(a[0]-b[0],a[1]-b[1]),kmh=surfaceAt((a[0]+b[0])/2,(a[1]+b[1])/2)==='road'?50:30;u+=d;sec+=d*10/(kmh/3.6)}
+  return{path,km:u/100,sec,litres:u*.011*(1+this.load().kg/2600)}},
+ info(){const id=this.sel;if(!id)return;const p=this.plan(this.hereXZ(),NODES[SPOTS[id].node]),here=!this.active&&S.env===id;
+  $('maptxt').textContent=this.spotName(id)+(here?' : tu y es déjà.':' · '+p.km.toFixed(1)+' km · environ '+Math.max(1,Math.round(p.sec/60))+' min'+(S.mode==='histoire'?' · '+p.litres.toFixed(1)+' L':''));
+  $('mapgo').hidden=here;$('mapinfo').hidden=false},
+ go(){const id=this.sel;if(id==='home'&&this.view==='france'){this.setView('region');return}if(!id||this.trip)return;if(this.active)this.startTrip(id);else this.depart(false,id)},
+ startTrip(id){const d=this.state;if(!this.active||d.foot||!SPOTS[id]||this.trip)return false;const p=this.plan(this.where(),NODES[SPOTS[id].node]);
+  if(S.mode==='histoire'&&d.fuel<p.litres){UI.toast('Pas assez de carburant : '+Math.ceil(p.litres)+' L nécessaires.');return false}
+  S.atlas.target=id;this.trip={p,id,t0:performance.now(),dur:clamp(p.sec/10,3,14)*1000,fuel:d.fuel};this.v=0;
+  cancel();$('sites').hidden=true;$('map').hidden=false;$('mapinfo').hidden=true;$('mapclose').textContent='Arrêter';this.tripTick();return true},
+ tripTick(){const T=this.trip;if(!T)return;const d=this.state,f=clamp((performance.now()-T.t0)/T.dur,0,1),e=f*f*(3-2*f),P=T.p.path;
+  let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(l);L+=l}
+  let want=L*e,i=0;while(i<seg.length-1&&want>seg[i]){want-=seg[i];i++}
+  if(seg.length){const a=P[i],b=P[i+1],t=seg[i]?clamp(want/seg[i],0,1):1;d.x=a[0]+(b[0]-a[0])*t;d.z=a[1]+(b[1]-a[1])*t;if(seg[i])d.h=Math.atan2(b[0]-a[0],b[1]-a[1])}
+  if(S.mode==='histoire')d.fuel=Math.max(0,T.fuel-T.p.litres*e);
+  this.drawMap();
+  if(f<1){requestAnimationFrame(()=>this.tripTick());return}
+  this.trip=null;$('mapclose').textContent='Retour';this.closeMap();UI.toast('Arrivé : '+Math.max(1,Math.round(T.p.sec/60))+' min de route.');this.arrive(T.id)},
+ closeMap(){if(this.trip){this.trip=null;$('mapclose').textContent='Retour';UI.toast('Trajet interrompu : le camion s’arrête là.');save()}$('map').hidden=true},
  /* fiche technique et carnet d'un spot */
  openSheet(id=S.env){if(SPOTS[id]&&S.mode!=='histoire')S.atlas.found[id]=S.atlas.found[id]||{};if(!SPOTS[id]||!S.atlas.found[id])return false;cancel();$('sites').hidden=true;const s=SPOTS[id],f=S.atlas.found[id],level=SITES[id].level;
   $('sheettitle').textContent=this.spotName(id);
@@ -1587,7 +1636,7 @@ const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,ste
    b.addEventListener('pointerdown',set(1));for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,set(0));b.addEventListener('contextmenu',e=>e.preventDefault())}
   $('d_view').onclick=()=>this.toggle('view');$('d_light').onclick=()=>this.toggle('lights');$('d_left').onclick=()=>this.toggle('left');$('d_right').onclick=()=>this.toggle('right');
   $('d_map').onclick=()=>this.openMap();$('d_exit').onclick=()=>this.exit();$('d_enter').onclick=()=>this.enterNear();$('d_fuel').onclick=()=>this.refuel();$('d_rescue').onclick=()=>this.rescue();
-  $('mapclose').onclick=()=>$('map').hidden=true;$('mapcv').addEventListener('pointerdown',e=>this.mapTap(e));$('mapclear').onclick=()=>{S.atlas.marker=null;S.atlas.target=null;this.drawMap();save()};
+  $('mapclose').onclick=()=>this.closeMap();$('mapgo').onclick=()=>this.go();$('mapview').onclick=()=>this.setView(this.view==='france'?'region':'france');$('mapfilter').onchange=()=>this.drawMap();$('mapcv').addEventListener('pointerdown',e=>this.mapTap(e));$('mapclear').onclick=()=>{S.atlas.marker=null;S.atlas.target=null;this.drawMap();save()};
   $('sheetclose').onclick=()=>$('sheet').hidden=true;$('askno').onclick=()=>$('ask').hidden=true;
   $('d_radio').onclick=()=>this.radio();
   const wp=$('wheelpad');let wd=null;const wang=e=>{const r=wp.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))};
@@ -1598,11 +1647,11 @@ const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,ste
   this.setScheme(this.scheme,true);
   $('drivebtn').onclick=()=>this.depart();$('inspect').onclick=()=>this.openSheet()},
  /* touches propres à la conduite ; vrai si la touche est consommée */
- key(code){const map={KeyL:()=>this.toggle('lights'),KeyV:()=>this.toggle('view'),KeyR:()=>this.radio(),KeyM:()=>this.openMap(),KeyF:()=>this.exit(),KeyE:()=>this.nearStation()?this.refuel():this.enterNear(),Escape:()=>{if(!$('map').hidden)$('map').hidden=true;else Menu.open()}};map[code]?.();return true},
- pad(hit){if(!$('map').hidden){if(hit(1)||hit(8))$('map').hidden=true;return}
+ key(code){const map={KeyL:()=>this.toggle('lights'),KeyV:()=>this.toggle('view'),KeyR:()=>this.radio(),KeyM:()=>this.openMap(),KeyF:()=>this.exit(),KeyE:()=>this.nearStation()?this.refuel():this.enterNear(),Escape:()=>{if(!$('map').hidden)this.closeMap();else Menu.open()}};map[code]?.();return true},
+ pad(hit){if(!$('map').hidden){if(hit(1)||hit(8))this.closeMap();return}
   if(hit(0))this.nearStation()?this.refuel():this.enterNear();if(hit(1))this.exit();if(hit(2))this.toggle('lights');if(hit(3))this.toggle('view');if(hit(4))this.toggle('left');if(hit(5))this.toggle('right');if(hit(8))this.openMap();if(hit(9))Menu.open()},
  /* referme la fenêtre ouverte (bouton retour) */
- back(){for(const id of['ask','sheet','map'])if(!$(id).hidden){$(id).hidden=true;return true}return false}
+ back(){for(const id of['ask','sheet','map'])if(!$(id).hidden){if(id==='map')this.closeMap();else $(id).hidden=true;return true}return false}
 };
 
 /* TRIBE : caméra, placement, effets, foule, boucle de rendu. */
@@ -1990,8 +2039,8 @@ const FOURGON_B64='Z2xURgIAAABoehEA9KEAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiL
    Chargé au démarrage ; si quoi que ce soit échoue, le jeu garde l'ancien fourgon en primitives. */
 const Fourgon={ready:false,parts:[],tris:0,error:'',
  /* lit le GLB (JSON + binaire) et fabrique un maillage du moteur par pièce */
- async init(){try{
-  const bin=atob(FOURGON_B64),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ async init(b64){try{
+  const bin=atob(b64||FOURGON_B64),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('GLB invalide');
   const jl=dv.getUint32(12,true),js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),base=20+jl+8;
   const acc=i=>{const a=js.accessors[i],bv=js.bufferViews[a.bufferView],n=({SCALAR:1,VEC2:2,VEC3:3})[a.type],off=base+(bv.byteOffset||0)+(a.byteOffset||0),C=a.componentType===5126?Float32Array:a.componentType===5123?Uint16Array:Uint32Array;return new C(buf,off,a.count*n)};
@@ -2682,7 +2731,7 @@ const Menu={screen:'main',armed:false,
     ...mixControls(),el('label',{},'Commande de conduite',el('select',{id:'msteer',onchange:e=>Drive.setScheme(e.target.value)},...SCHEMES.map(([k,n])=>el('option',{value:k,selected:Drive.scheme===k},n)))),
     check('mstrobe','Activer les stroboscopes (à éviter en cas de photosensibilité)',pf.strobe,v=>this.set('strobe',v)),check('mmagnet','Aimant de placement',pf.magnet,v=>this.set('magnet',v)),check('mfps','Afficher les images par seconde',Perf.show,v=>Perf.show=v),
     btn('Revoir l’introduction animée',()=>{this.hide();Intro.start()})]}
-  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 28')];
+  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 29')];
   if(screen!=='main')kids.push(btn('← Retour',()=>this.show('main'),'',{id:'m_back'}));
   body.replaceChildren(...kids.filter(Boolean))},
  /* préférences du joueur, communes aux deux modes */
@@ -2762,7 +2811,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     Perf.report&&el('textarea',{id:'perfbox',rows:8,readonly:true,'aria-label':'Rapport de fluidité'},Perf.report),Perf.report&&row(btn('Copier le rapport',()=>{$('perfbox').select();navigator.clipboard?.writeText(Perf.report).then(()=>this.toast('Rapport copié.'),()=>this.toast('Copie refusée : sélectionnez le texte.'))},'grow')),
     !story&&h('Mes murs'),!story&&row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...(story?[]:Object.keys(S.walls)).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 28'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 29'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
     row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{const d=SaveSystem.read(SaveSystem.key());if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{const d=JSON.parse(area.value);if((d.mode||'libre')!==S.mode){this.toast('Ce code vient de l’autre mode de jeu.');return}ok=loadData(d)}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     !story&&h('Scène'),!story&&row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
