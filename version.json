@@ -1,6 +1,6 @@
 {
- "version": 18,
+ "version": 20,
  "app": 1,
- "sha256": "2d87909921360dd439c83b1dbcc158fc8daa67acbfea55b7addc5e77dc84bf34",
- "notes": "Retour au contenu de la version 16 (la 17 posait des problèmes)"
+ "sha256": "90b84ce55e7e01dcb348a7e5e01dd8cff642a5b416564ec4f3103392f3f26358",
+ "notes": "Version 20 : introduction filmée au lancement (cinématique de 2 min 26 s, musique, voix et sous-titres français, passer/pause), roues corrigées"
 }
