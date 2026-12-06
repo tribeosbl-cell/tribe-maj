@@ -86,7 +86,7 @@ body.cine #usebtn,body.cine #toast,body.cine #cross,body.cine #joy{display:none!
 #ytframe{height:200px;background:#000}#ytfallback a{color:var(--acid);font-weight:700}
 @media (max-width:899px){
  #top{padding:7px 10px;gap:5px}#top h1{font-size:16px;margin:0}#top h1 small{display:none}#top button{padding:5px 9px;min-height:36px;font-size:12px}#menu{display:block;font-size:18px!important}#party{font-size:11px;margin-left:auto}
- #top:not(.open)>.seg,#top:not(.open)>#tosites,#top:not(.open)>#inspect,#top:not(.open)>#center,#top:not(.open)>#turn,#top:not(.open)>#undo,#top:not(.open)>label{display:none}#top.open>.seg{width:100%}#top.open>.seg button{flex:1}
+ #top:not(.open)>.seg,#top:not(.open)>#tosites,#top:not(.open)>#inspect,#top:not(.open)>#phonebtn,#top:not(.open)>#center,#top:not(.open)>#turn,#top:not(.open)>#undo,#top:not(.open)>label{display:none}#top.open>.seg{width:100%}#top.open>.seg button{flex:1}
  aside{left:8px!important;right:8px!important;width:auto!important;top:auto;height:52%;bottom:46px;z-index:5}
  #joy{bottom:150px}#ctx{padding:8px 10px}#ctx button{padding:5px 8px;font-size:12px}#stats{font-size:10px;padding:4px 6px}}
 @media (max-height:520px){#top h1 small{display:none}#joy{bottom:60px}#top{padding-block:4px}}
@@ -150,6 +150,14 @@ body.road #mission{top:calc(var(--head,70px) + 112px);max-height:30%}body.road #
 #cockpit .pillar{top:calc(var(--head,70px));bottom:20%;left:-14px;width:34px;transform:skewX(-9deg)}#cockpit .pillar.r{left:auto;right:-14px;transform:skewX(9deg)}
 #cockpit #wheel{left:calc(30% - 75px);bottom:-40px;width:150px;height:150px;border-radius:50%;background:none;border:14px solid #242624;box-shadow:inset 0 0 0 2px #000}
 #cockpit #wheel::after{content:"";position:absolute;left:0;right:0;top:46%;height:10px;background:#242624}
+
+/* téléphone et contrôles */
+#phonetabs{display:flex;flex-wrap:wrap;gap:5px}#phonetabs button[aria-pressed=true],#phonebody button[aria-pressed=true]{border-color:var(--acid);color:var(--acid)}
+#phonebody{display:flex;flex-direction:column;gap:8px}#phonebody h4{margin:6px 0 0}
+.card{border:1px solid var(--steel);padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px}.card .row{flex-wrap:wrap}
+#officer{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;max-height:55%;overflow:auto;z-index:9;padding:12px 14px;background-color:#0b0c0b;display:flex;flex-direction:column;gap:8px}
+#officer b{color:#7fb2ff}#officer p{margin:0}#officerbtns{display:flex;flex-wrap:wrap;gap:6px}#officerbtns button{flex:1 1 45%}
+#phonebody .check{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:36px}
 </style>
 </head>
 <body>
@@ -161,7 +169,7 @@ body.road #mission{top:calc(var(--head,70px) + 112px);max-height:30%}body.road #
  <div class="seg" role="group" aria-label="Caméra"><button data-mode="orbit">Construction</button><button data-mode="fly">Libre</button><button data-mode="walk">À pied</button></div>
  <button id="center">Voir le mur</button><button id="turn" aria-pressed="false">Tourner autour</button><button id="undo">↶ Annuler</button>
  <label class="check" id="simplelabel"><input type="checkbox" id="simple">Simplifié</label>
- <button id="drivebtn">🚚 Route</button><button id="inspect">Inspecter</button>
+ <button id="drivebtn">🚚 Route</button><button id="inspect">Inspecter</button><button id="phonebtn">📱 Téléphone</button>
  <button id="tosites">Terrains</button>
  <button id="tomenu">Menu principal</button>
  <button id="party">▶ Lancer la free party</button>
@@ -214,6 +222,8 @@ body.road #mission{top:calc(var(--head,70px) + 112px);max-height:30%}body.road #
 <section id="map" class="plate overlay" aria-label="Carte" hidden><div class="row"><h3 class="grow">Carte</h3><button id="mapclear">Effacer le GPS</button><button id="mapclose" class="acid">Retour</button></div><canvas id="mapcv" width="640" height="640" aria-label="Carte de la région"></canvas><small>Touche la carte pour poser un marqueur et calculer l’itinéraire.</small></section>
 <section id="sheet" class="plate overlay" aria-label="Fiche du spot" hidden><div class="row"><h3 class="grow" id="sheettitle"></h3><button id="sheetclose" class="acid">Retour</button></div><div id="sheetbody"></div></section>
 <section id="ask" class="plate overlay" role="alertdialog" hidden><h3 id="asktitle"></h3><p id="asktext"></p><div class="row"><button id="askno" class="grow">Rester</button><button id="askyes" class="acid grow"></button></div></section>
+<section id="officer" class="plate" role="alertdialog" aria-label="Contrôle" hidden><b id="officerwho"></b><p id="officertext"></p><div id="officerbtns"></div></section>
+<section id="phone" class="plate overlay" aria-label="Téléphone" hidden><div class="row"><h3 class="grow">Téléphone</h3><button id="phoneclose" class="acid">Retour</button></div><small id="phonesum"></small><div id="phonetabs" class="tabs"></div><div id="phonebody"></div></section>
 <div id="welcome" hidden><div class="plate">
  <h2>TRIBE<small>Free Party Simulator</small></h2>
  <nav id="menubody" aria-label="Menu principal"></nav>
@@ -678,7 +688,7 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rnd=(()=>{let s=1337;return()=>(s=(s*16807)%2147483647)/2147483647})();
 const PHASE_W=7400,SAVE_KEY='tribe-save-v1';
-const S={mode:'libre',env:'foret',sites:{},drive:null,atlas:{found:{garage:{}},seen:[],marker:null,target:null},items:[],links:[],simple:true,party:false,hour:17,autoTime:false,strobe:false,quality:'haute',magnet:true,walls:{},
+const S={mode:'libre',env:'foret',sites:{},drive:null,law:null,atlas:{found:{garage:{}},seen:[],marker:null,target:null},items:[],links:[],simple:true,party:false,hour:17,autoTime:false,strobe:false,quality:'haute',magnet:true,walls:{},
  gens:{},trips:{},nextId:1,undo:[]};
 let R,cvs;
 
@@ -864,7 +874,7 @@ function defaultScene(){S.items=[];S.links=[];S.nextId=1;S.gens={};S.trips={};S.
 
 /* ---------- sauvegarde ---------- */
 let saveTimer=0;
-const saveData=()=>({v:1,mode:S.mode,env:S.env,sites:S.sites,drive:S.drive,atlas:S.atlas,date:Date.now(),story:S.mode==='histoire'?StorySystem.state:undefined,items:S.items,links:S.links,simple:S.simple,hour:S.hour,gens:S.gens,nextId:S.nextId,strobe:S.strobe,quality:S.quality,magnet:S.magnet,walls:S.walls,volume:Sound.volume,
+const saveData=()=>({v:1,mode:S.mode,env:S.env,sites:S.sites,drive:S.drive,atlas:S.atlas,law:S.law,date:Date.now(),story:S.mode==='histoire'?StorySystem.state:undefined,items:S.items,links:S.links,simple:S.simple,hour:S.hour,gens:S.gens,nextId:S.nextId,strobe:S.strobe,quality:S.quality,magnet:S.magnet,walls:S.walls,volume:Sound.volume,
  lists:Object.fromEntries(Object.entries(Sound.lists).filter(([n])=>n!=='Démos').map(([n,l])=>[n,l.filter(t=>t.kind!=='file')]))});
 function save(){if(Intro.on)return false;Menu.prefs();return SaveSystem.write(SaveSystem.key(),saveData())}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,600)}
@@ -881,7 +891,7 @@ function loadData(d){
  S.simple=!!d.simple;S.hour=num(d.hour)?d.hour:17;S.gens=d.gens||{};S.trips={};S.undo=[];S.nextId=Math.max(d.nextId||1,...every.map(i=>i.id+1),1);S.strobe=!!d.strobe;S.magnet=d.magnet!==false;
  S.walls={};for(const[n,l]of Object.entries(d.walls||{}))if(Array.isArray(l))S.walls[n]=l.filter(i=>i&&Object.hasOwn(CAT,i.type)&&[i.u,i.v,i.y,i.rot].every(num)).map(i=>({...i,color:/^#[0-9a-f]{6}$/i.test(i.color)?i.color:undefined}));if(d.quality)S.quality=d.quality;
  if(num(d.volume))Sound.volume=d.volume;if(S.mode==='histoire')StorySystem.state=StorySystem.sanitize(d.story);
- Drive.sanitize(d.drive,d.atlas);
+ Drive.sanitize(d.drive,d.atlas);Law.sanitize(d.law);$('officer').hidden=true;
  for(const[n,l]of Object.entries(d.lists||{}))if(Array.isArray(l))Sound.lists[n]=l.filter(t=>t&&(t.kind==='yt'&&/^[\w-]{11}$/.test(t.id)||t.kind==='synth'&&STYLES[t.style])).map(t=>({...t,title:String(t.title)}));
  return true}
 
@@ -913,7 +923,7 @@ const Perf={show:false,frames:[],left:0,report:'',acc:0,n:0,
   if(this.left<=0||document.hidden||dt<=0)return;this.frames.push(dt);if((this.left-=dt)<=0)this.finish()},
  finish(){const f=this.frames.slice().sort((a,b)=>b-a),total=f.reduce((a,b)=>a+b,0),worst=f.slice(0,Math.max(1,Math.round(f.length/100))),gl=R.gl,
    dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-  this.report=['TRIBE — mesure de fluidité','Version : 13','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
+  this.report=['TRIBE — mesure de fluidité','Version : 14','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
    'Images par seconde (1 % les plus lentes) : '+(worst.length/worst.reduce((a,b)=>a+b,0)).toFixed(1),
    'Qualité : '+(S.quality==='haute'?'haute':'légère')+' · rendu '+cvs.width+' × '+cvs.height,
    'Objets : '+S.items.length+' · teufeurs : '+people.length+' · fête : '+(S.party?'oui':'non'),'Puce graphique : '+gpu,'Appareil : '+navigator.userAgent].join('\n');
@@ -1114,7 +1124,7 @@ const Env={cache:{},
  view(){if(S.env==='route'){Drive.enterScene();return}const v=this.site.view;cam.mode='orbit';cam.turn=false;cam.target=v.target.slice();cam.yaw=v.yaw;cam.pitch=v.pitch;cam.dist=innerWidth<innerHeight?v.dist*1.4:v.dist},
  unlocked(id){return S.mode!=='histoire'||ExperienceSystem.level(StorySystem.state.xp)>=SITES[id].level},
  /* en histoire le matériel repart dans le fourgon ; en sandbox chaque terrain garde sa construction */
- travel(id){if(!SITES[id]||id===S.env)return false;const fromRoad=S.env==='route';
+ travel(id){if(!SITES[id]||id===S.env||Law.blockLeave())return false;const fromRoad=S.env==='route';
   if(!this.unlocked(id)){UI.toast('Terrain débloqué au niveau '+SITES[id].level+'.');return false}
   cancel();if(Sound.playing)Sound.pause();S.party=false;
   if(S.mode!=='histoire'){if(!fromRoad)S.sites[S.env]={items:S.items,links:S.links,gens:S.gens};const next=S.sites[id]||{items:[],links:[],gens:{}};delete S.sites[id];S.items=next.items;S.links=next.links;S.gens=next.gens}
@@ -1139,9 +1149,9 @@ const NODES={G:[0,200],A:[0,140],V:[-90,100],S:[-170,60],J:[60,40],F:[150,0],C:[
 const ROADS=[['G','A','road'],['A','V','road'],['V','S','road'],['A','J','road'],['J','F','road'],['F','C','dirt'],['J','K','road'],['K','H','road'],['K','S','road']];
 const ROAD_W={road:8,dirt:5};
 const SPOTS={
- garage:{node:'G',name:'Garage personnel',known:true,sheet:{Superficie:'120 m²','Capacité d’accueil':'80 personnes',Accès:'Rue goudronnée, tous véhicules',Sol:'Dalle béton',Relief:'Plat',Acoustique:'Murs proches, léger écho','Exposition au vent':'Faible','Risques météo':'Faibles',Stationnement:'Devant l’atelier',Camping:'Impossible','Zone de construction':'12 × 10 m',Autorisation:'Chez toi ; les voisins veillent'},grade:5},
- foret:{node:'C',name:'Clairière des Sapins',mission:['x_foret','L’appel de la forêt',250],hint:'À l’est, au bout de la route, un chemin de terre s’enfonce dans les bois.',sheet:{Superficie:'2 500 m²','Capacité d’accueil':'220 personnes',Accès:'Chemin de terre, lent pour les camions',Sol:'Terre et herbe',Relief:'Presque plat, collines autour',Acoustique:'La végétation absorbe le son','Exposition au vent':'Faible à moyenne','Risques météo':'Brume le matin ; boue (pluie pas encore simulée)',Stationnement:'En lisière',Camping:'Possible sous les arbres','Zone de construction':'Grande, autour du centre',Autorisation:'Terrain communal fictif : toléré une nuit'},grade:8},
- hangar:{node:'H',name:'Hangar désaffecté',mission:['x_indus','Industrial Explorer',500],hint:'Au sud, après le carrefour industriel, de la tôle rouillée dépasse.',sheet:{Superficie:'960 m² couverts et une cour','Capacité d’accueil':'220 personnes',Accès:'Route goudronnée, grand portail',Sol:'Béton fissuré',Relief:'Plat',Acoustique:'Forte réverbération','Exposition au vent':'Nulle à l’intérieur','Risques météo':'Toiture percée',Stationnement:'Cour avant',Camping:'Cour arrière','Zone de construction':'32 × 30 m couverts',Autorisation:'Propriétaire fictif introuvable : discrétion'},grade:7}
+ garage:{node:'G',name:'Garage personnel',known:true,sheet:{Superficie:'120 m²','Capacité d’accueil':'80 personnes',Accès:'Rue goudronnée, tous véhicules',Sol:'Dalle béton',Relief:'Plat',Acoustique:'Murs proches, léger écho','Exposition au vent':'Faible','Risques météo':'Faibles',Stationnement:'Devant l’atelier',Camping:'Impossible','Zone de construction':'12 × 10 m',Propriétaire:'Chez toi ; les voisins veillent'},grade:5},
+ foret:{node:'C',name:'Clairière des Sapins',mission:['x_foret','L’appel de la forêt',250],hint:'À l’est, au bout de la route, un chemin de terre s’enfonce dans les bois.',sheet:{Superficie:'2 500 m²','Capacité d’accueil':'220 personnes',Accès:'Chemin de terre, lent pour les camions',Sol:'Terre et herbe',Relief:'Presque plat, collines autour',Acoustique:'La végétation absorbe le son','Exposition au vent':'Faible à moyenne','Risques météo':'Brume le matin ; boue (pluie pas encore simulée)',Stationnement:'En lisière',Camping:'Possible sous les arbres','Zone de construction':'Grande, autour du centre',Propriétaire:'Commune fictive de Val-Fictif'},grade:8},
+ hangar:{node:'H',name:'Hangar désaffecté',mission:['x_indus','Industrial Explorer',500],hint:'Au sud, après le carrefour industriel, de la tôle rouillée dépasse.',sheet:{Superficie:'960 m² couverts et une cour','Capacité d’accueil':'220 personnes',Accès:'Route goudronnée, grand portail',Sol:'Béton fissuré',Relief:'Plat',Acoustique:'Forte réverbération','Exposition au vent':'Nulle à l’intérieur','Risques météo':'Toiture percée',Stationnement:'Cour avant',Camping:'Cour arrière','Zone de construction':'32 × 30 m couverts',Propriétaire:'Société fictive en liquidation'},grade:7}
 };
 const STATION=[-181,45],EXPLORE=[['x_premier','Premier repérage',100]];
 const CARGO_KG={scooper:75,top:35,ampli:25,mixer:8,controleur:5,gen20:380,armmono:18},VAN={kg:1300,m3:11,tank:60,price:2};
@@ -1207,7 +1217,7 @@ function routeTo(from,to){const a=nearestNode(...from),b=nearestNode(...to),dist
 const newDrive=node=>{const[x,z]=NODES[node],other=ROADS.find(e=>e[0]===node||e[1]===node),n=NODES[other[0]===node?other[1]:other[0]];
  return{x,z,h:Math.atan2(n[0]-x,n[1]-z),fuel:VAN.tank,foot:false,px:x,pz:z,lights:true,cockpit:false}};
 const newAtlas=()=>({found:{garage:{}},seen:[],marker:null,target:null});
-const Drive={v:0,steer:0,blink:0,pitch:0,bob:0,look:0,peak:0,input:{up:0,down:0,left:0,right:0},hud:0,
+const Drive={v:0,steer:0,blink:0,pitch:0,bob:0,look:0,input:{up:0,down:0,left:0,right:0},hud:0,
  get active(){return S.env==='route'},
  get state(){return S.drive||(S.drive=newDrive('G'))},
  sanitize(d,a){const num=Number.isFinite;S.drive=null;
@@ -1219,9 +1229,9 @@ const Drive={v:0,steer:0,blink:0,pitch:0,bob:0,look:0,peak:0,input:{up:0,down:0,
   if(SPOTS[S.env])S.atlas.found[S.env]=S.atlas.found[S.env]||{}},
  spotName(id){return S.atlas.found[id]?.name||SPOTS[id].name},
  /* poids et volume du matériel emporté */
- load(){if(S.mode!=='histoire')return{kg:0,m3:0};let kg=0,m3=0;for(const[t,n]of Object.entries(STARTER)){kg+=CARGO_KG[t]*n;m3+=CAT[t].w*CAT[t].h*CAT[t].d*n}return{kg,m3}},
+ load(){if(S.mode!=='histoire')return{kg:0,m3:0};let kg=0,m3=0;for(const t of Object.keys(CARGO_KG)){const n=ConfiscationSystem.owned(t);kg+=CARGO_KG[t]*n;m3+=CAT[t].w*CAT[t].h*CAT[t].d*n}return{kg,m3}},
  /* quitter un terrain : tout retourne dans le camion */
- depart(confirmed){if(this.active)return false;const placedN=S.items.filter(i=>!i.fixed).length,from=SPOTS[S.env]?S.env:'garage';
+ depart(confirmed){if(this.active||Law.blockLeave())return false;const placedN=S.items.filter(i=>!i.fixed).length,from=SPOTS[S.env]?S.env:'garage';
   if(S.mode==='histoire'){
    if(placedN&&StorySystem.current()?.id==='propre'&&S.env==='foret'){UI.toast('Mission « Terrain propre » : range d’abord ton matériel objet par objet.');return false}
    if(placedN&&!confirmed){const c=this.load();this.ask('Charger le camion et partir ?',placedN+' objet(s) à ranger. Chargement : '+Math.round(c.kg)+' kg sur '+VAN.kg+' · '+c.m3.toFixed(1)+' m³ sur '+VAN.m3+'.','Charger et partir',()=>this.depart(true));return false}}
@@ -1285,9 +1295,7 @@ const Drive={v:0,steer:0,blink:0,pitch:0,bob:0,look:0,peak:0,input:{up:0,down:0,
   /* un chargement de partie peut faire passer de la route à un terrain, ou l'inverse */
   if(this.active&&(cam.mode==='orbit'||cam.mode==='fly'))this.enterScene();else if(!this.active&&cam.mode==='drive'){cam.mode='orbit';Env.view()}
   const label=S.mode==='histoire'?'Carnet':'Terrains';if($('tosites').textContent!==label)$('tosites').textContent=label;
-  if(S.party)this.peak=Math.max(this.peak,people.length);
-  else if(this.peak){const f=S.atlas.found[S.env];if(f&&this.peak>=10){f.events=(f.events||0)+1;f.best=Math.max(f.best||0,this.peak);scheduleSave()}this.peak=0}
-  if(!this.active||Intro.on||Menu.visible()||!$('map').hidden||!$('sheet').hidden||!$('ask').hidden)return;
+  if(!this.active||Intro.on||Menu.visible()||!$('map').hidden||!$('sheet').hidden||!$('ask').hidden||!$('phone').hidden)return;
   const d=this.state;this.physics(dt);if(d.foot){d.px=cam.pos[0];d.pz=cam.pos[2]}
   S.hour=(S.hour+dt*.02)%24;
   const[x,z]=this.where(),key=Math.floor(x/40)+','+Math.floor(z/40);if(!S.atlas.seen.includes(key)){S.atlas.seen.push(key)}
@@ -1346,7 +1354,7 @@ const Drive={v:0,steer:0,blink:0,pitch:0,bob:0,look:0,peak:0,input:{up:0,down:0,
  openSheet(id=S.env){if(SPOTS[id]&&S.mode!=='histoire')S.atlas.found[id]=S.atlas.found[id]||{};if(!SPOTS[id]||!S.atlas.found[id])return false;cancel();$('sites').hidden=true;const s=SPOTS[id],f=S.atlas.found[id],level=SITES[id].level;
   $('sheettitle').textContent=this.spotName(id);
   const rows=[...Object.entries(s.sheet),['Note d’aptitude',s.grade+' / 10'],['Niveau requis',S.mode==='histoire'?level+(Env.unlocked(id)?' (atteint)':' (pas encore)'):'aucun en sandbox'],['Localisation',NODES[s.node].join(' ; ')],['Événements organisés',String(f.events||0)],['Meilleure affluence',String(f.best||0)]];
-  $('sheetbody').replaceChildren(el('dl',{},...rows.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])),
+  $('sheetbody').replaceChildren(...Law.sheet(id),el('dl',{},...rows.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])),
    el('label',{},'Nom dans le carnet',el('input',{type:'text',id:'spotname',maxlength:40,value:f.name||'',placeholder:s.name,onchange:e=>{f.name=e.target.value.trim()||undefined;$('sheettitle').textContent=this.spotName(id);save()}})),
    el('label',{},'Mes notes',el('textarea',{id:'spotnote',rows:3,maxlength:600,onchange:e=>{f.note=e.target.value||undefined;save()}},f.note||'')));
   $('sheet').hidden=false;return true},
@@ -1631,7 +1639,7 @@ let simTime=0,hudTick=0;
 function frame(dt){simTime+=dt;const t=simTime;
  if(S.autoTime)S.hour=(S.hour+dt*.12)%24;
  if(S.hourGoal!==undefined){const d=((S.hourGoal-S.hour+36)%24)-12;S.hour=(S.hour+Math.sign(d)*Math.min(Math.abs(d),dt*3.5)+24)%24;if(Math.abs(d)<.02)delete S.hourGoal}
- evaluate(dt);Drive.update(dt);updateCamera(dt);
+ evaluate(dt);Drive.update(dt);if(!Intro.on&&!Menu.visible()){Law.update(dt);Law.badge()}updateCamera(dt);
  const w=wallInfo(),to=[w.x-view.eye[0],0,w.z-view.eye[2]],d=Math.hypot(to[0],view.eye[1]-w.y,to[2]),right=V.norm(V.cross(view.dir,[0,1,0]));
  const subs=E.active.filter(i=>CAT[i.type].band==='sub').length;
  Sound.falloff=Env.site.falloff;Sound.update(dt,d,clamp(V.dot(V.norm(to),right)*.8,-1,1),clamp(subs*.8-6,-6,9),E.active.length>0);
@@ -1643,7 +1651,7 @@ function frame(dt){simTime+=dt;const t=simTime;
  fx.blob.length=0;
  for(const it of S.items){const d=CAT[it.type];if(it===Build.moving||d.open||d.h<.17||it.y>groundH(it.x,it.z)+.12)continue;shadowRect(fx.blob,it.x,it.z,it.rot,d.w/2,d.d/2,d.veh?.7:.55,d.veh?.55:.3)}
  groundCables(fx.blob);pallets(meshes);
- Drive.scene(t,a.night,lights,meshes);crowd(dt,t,w);extras(t);parking(dt,w,meshes);for(const m of Object.values(part))meshes.add(m);for(const m of world.meshes)meshes.add(m);
+ Drive.scene(t,a.night,lights,meshes);if(!Intro.on&&S.env!=='route')AuthoritySystem.scene(dt,t,w,meshes);crowd(dt,t,w);extras(t);parking(dt,w,meshes);for(const m of Object.values(part))meshes.add(m);for(const m of world.meshes)meshes.add(m);
  const g=Build.ghost;if(g){const m=meshFor(g.type,g.color,g.deco,true);R.put(m,M4.trs(g.x,g.y,g.z,g.rot),new Float32Array(g.ok?[.8,1.5,.5,1]:[2.5,.4,.3,1]));ghosts.push(m)}
  effects(dt,t,a.night,lights);bassRings(fx.glow,t);Env.frame(dt,t,a.night,lights,view.eye);
  Sound.ambient(Intro.on||document.hidden?null:Env.site.ambient,a.night,Env.site.reverb);
@@ -1702,7 +1710,7 @@ const ExperienceSystem={
  progress(xp){const n=this.level(xp);return n>=MAX_LEVEL?1:(xp-this.need(n))/(this.need(n+1)-this.need(n))}
 };
 const InventorySystem={
- left(type){if(S.mode!=='histoire')return Infinity;if(S.env==='route'||!Env.unlocked(S.env))return 0;if(!StorySystem.state.unloaded)return 0;return(STARTER[type]||0)-placed(type).length},
+ left(type){if(S.mode!=='histoire')return Infinity;if(S.env==='route'||!Env.unlocked(S.env))return 0;if(!StorySystem.state.unloaded)return 0;return Math.max(0,ConfiscationSystem.owned(type)-placed(type).length)},
  take(type){if(this.left(type)>0)return true;if(S.env!=='route'&&!Env.unlocked(S.env)){UI.toast('Organiser ici demande le niveau '+SITES[S.env].level+'. Tu peux inspecter le terrain.');return false}UI.toast(!StorySystem.state.unloaded?'Décharge d’abord le fourgon : touche-le.':STARTER[type]?'Tout ton stock de « '+CAT[type].name+' » est déjà posé.':'Tu ne possèdes pas encore ce matériel.');return false}
 };
 const Banner={queue:[],timer:0,
@@ -1722,10 +1730,10 @@ const StorySystem={state:fresh(),clock:0,shown:'',
  fold(v){if(S.env==='route'){this.roadOpen=!v;this.shown='';this.render();return}AchievementSystem.profile.folded=v;AchievementSystem.write();this.render();$('mission').querySelector('button').focus({preventScroll:true})},
  done(id){const i=MISSIONS.findIndex(m=>m.id===id);return this.state.rewarded.includes(id)||this.state.mission>i&&i>=0},
  current(){return MISSIONS[this.state.mission]},
- sanitize(d){const s=fresh(),num=v=>Number.isFinite(v)&&v>=0;if(!d)return s;for(const k of['xp','money','mission','kick','steady'])if(num(d[k]))s[k]=d[k];s.mission=Math.min(MISSIONS.length,Math.floor(s.mission));s.unloaded=!!d.unloaded;s.cleaned=!!d.cleaned;s.skipped=!!d.skipped;if(Array.isArray(d.rewarded))s.rewarded=[...new Set(d.rewarded.filter(id=>MISSIONS.some(m=>m.id===id)||/^x_(premier|foret|indus)$/.test(id)))];return s},
+ sanitize(d){const s=fresh(),num=v=>Number.isFinite(v)&&v>=0;if(!d)return s;for(const k of['xp','money','mission','kick','steady'])if(num(d[k]))s[k]=d[k];s.mission=Math.min(MISSIONS.length,Math.floor(s.mission));s.unloaded=!!d.unloaded;s.cleaned=!!d.cleaned;s.skipped=!!d.skipped;if(Array.isArray(d.rewarded))s.rewarded=[...new Set(d.rewarded.filter(id=>MISSIONS.some(m=>m.id===id)||/^x_(premier|foret|indus)$/.test(id)||RISK_MISSIONS.some(r=>r[0]===id)))];return s},
  /* installe le garage ; keep conserve l'expérience quand on rejoue le prologue */
  newGame(keep){const old=this.state;this.state=fresh();if(keep){this.state.xp=old.xp;this.state.money=old.money;this.state.rewarded=old.rewarded}
-  S.items=[];S.links=[];S.gens={};S.trips={};S.undo=[];S.walls={};S.sites={};S.env='garage';S.drive=null;S.atlas=newAtlas();S.nextId=1;S.simple=false;S.hour=19;
+  S.items=[];S.links=[];S.gens={};S.trips={};S.undo=[];S.walls={};S.sites={};S.env='garage';S.drive=null;S.atlas=newAtlas();Law.reset();S.nextId=1;S.simple=false;S.hour=19;
   Env.fixtures();
   DialogueSystem.lines=[];this.shown=''},
  /* récompense versée une seule fois, même si l'on rejoue */
@@ -1773,18 +1781,270 @@ const AchievementSystem={
  update(dt){if(Intro.on||Menu.visible()||document.hidden)return;const s=this.profile.stats;s.play+=dt;if(S.party&&Sound.playing&&E.active.length)s.sound+=dt;s.crowd=Math.max(s.crowd,people.length);if((this.t+=dt)>10){this.t=0;this.check();this.write()}}
 };
 
+/* TRIBE : risque par spot, interventions, saisies et reconstruction.
+   Règles, lieux, probabilités et procédures sont entièrement fictifs et propres au jeu. */
+const DIFFICULTIES={detente:{name:'Détente',desc:'Aucune intervention.',fine:0,seize:false,fee:0,price:1,aid:1},
+ normal:{name:'Normal',desc:'Avertissements et sanctions modérées, sans saisie.',fine:80,seize:false,fee:.25,price:1,aid:1},
+ realiste:{name:'Réaliste',desc:'Amendes et saisies possibles.',fine:150,seize:true,fee:.3,price:1,aid:1},
+ hardcore:{name:'Hardcore',desc:'Économie dure, pertes lourdes.',fine:300,seize:true,fee:.5,price:1.5,aid:2}};
+const GEAR_PRICE={scooper:120,top:80,ampli:100,mixer:60,controleur:70,gen20:250,rack:90,projo:40,laser:90,armmono:40};
+const SEIZABLE=['sub','kick','mid','top'],SEIZE_ROLES=['amp','mixer','source','gen','proc','load'];
+const RISK_MISSIONS=[['r_accord','Terrain d’entente',500,'Obtenir une autorisation d’événement.'],['r_calme','Une nuit sans incident',750,'Terminer un événement d’une minute dans de bonnes conditions.'],['r_nouveau','Nouveau départ',1000,'Organiser un événement après une sanction.'],['r_zero','Retour à zéro',1500,'Après une saisie, refaire jouer au moins deux enceintes.'],['r_soli','Solidarité underground',750,'Aider un collectif qui a perdu son matériel.'],['r_renaissance','Renaissance',2500,'Après une saisie, retrouver tout ton matériel de départ.']];
+const newLaw=()=>({diff:'normal',tog:{police:false,interventions:false,fines:false,seizures:false,events:false},rep:50,day:1,spots:{},stock:{},seized:[],log:[],unread:0,pending:null,
+ sanctioned:false,rebuild:false,lost:false,soli:null,lend:null,aidDay:0,sandboxFines:0});
+
+/* ---------- difficulté et réglages ---------- */
+const DifficultyManager={
+ get story(){return S.mode==='histoire'},
+ get level(){const l=Law.state;return DIFFICULTIES[this.story?l.diff:'realiste']},
+ on(what){const l=Law.state;if(!this.story)return!!l.tog[what];if(l.diff==='detente')return false;return what!=='seizures'||this.level.seize},
+ /* le prologue et les cinq missions d'apprentissage restent tranquilles */
+ calm(){return this.story&&StorySystem.state.mission<5},
+ set(d){if(DIFFICULTIES[d]){Law.state.diff=d;save()}},
+ toggle(k,v){Law.state.tog[k]=!!v;save()}
+};
+/* ---------- réputation ---------- */
+const ReputationSystem={
+ add(n){const l=Law.state;l.rep=clamp(l.rep+n,0,100)},
+ label(){const r=Law.state.rep;return r>=70?'Respecté':r>=45?'Correct':r>=25?'Surveillé':'Mal vu'}
+};
+/* ---------- risque ---------- */
+const RiskSystem={
+ spot(id){const l=Law.state;return l.spots[id]||(l.spots[id]={complaints:0,incidents:0,dirt:0,ban:0,permit:null,history:[]})},
+ permitBroken(id){const p=this.spot(id).permit;if(!p||S.env!==id||!S.party)return false;return Sound.volume>p.volume+.001||Law.crowd()>p.crowd},
+ factors(id){const s=this.spot(id),live=S.env===id&&S.party,f=[['Rassemblement',10]],cap=SITES[id].crowd;
+  if(id!=='garage')f.push(s.permit?['Autorisation en règle',-15]:['Pas d’autorisation',20]);
+  if(this.permitBroken(id))f.push(['Conditions de l’autorisation non respectées',25]);
+  if(live&&Sound.playing){const n=Math.min(30,Math.round(Math.max(0,Sound.volume-.4)*40+E.active.length));if(n)f.push(['Nuisances sonores',n])}
+  if(live&&Law.crowd()>cap*.8)f.push(['Public proche de la capacité du lieu',15]);
+  if(live&&Object.keys(S.trips).length)f.push(['Sécurité électrique : protection déclenchée',15]);
+  if(s.complaints)f.push(['Plaintes du voisinage ('+s.complaints+')',Math.min(30,s.complaints*6)]);
+  if(s.incidents)f.push(['Incidents passés ('+s.incidents+')',Math.min(20,s.incidents*5)]);
+  if(s.dirt>=5)f.push(['Terrain sali',Math.round(s.dirt/5)]);
+  const rep=Math.round((50-Law.state.rep)/4);if(rep)f.push([rep>0?'Réputation fragile':'Bonne réputation',rep]);
+  return f},
+ index(id){return clamp(this.factors(id).reduce((a,f)=>a+f[1],0),0,100)},
+ zone(v){return v<25?['verte','risque faible','#7bd12a']:v<50?['jaune','risque modéré','#ffd21f']:v<75?['orange','risque important','#ff8a1f']:['rouge','risque critique','#ff3b30']},
+ status(id){const s=this.spot(id);return id==='garage'?'Lieu privé':s.ban?'Indisponible encore '+s.ban+' jour(s)':s.permit?'Événement autorisé':'Aucune autorisation'},
+ restrictions(id){const s=this.spot(id);return s.permit?'Volume '+Math.round(s.permit.volume*100)+' % au plus, '+s.permit.crowd+' personnes au plus':'Capacité du lieu : '+SITES[id].crowd+' personnes'},
+ permitCost(){return 80*(S.mode==='histoire'&&Law.state.diff==='hardcore'?2:1)},
+ requestPermit(id){const s=this.spot(id),l=Law.state,no=t=>{UI.toast(t);return false};
+  if(id==='garage')return no('Chez toi, pas de demande à faire.');if(s.permit)return no('Tu as déjà une autorisation pour ce lieu.');
+  if(s.ban)return no('Ce lieu est indisponible pour le moment.');
+  if(l.rep<30)return no('Refusé : la réputation du collectif est trop basse.');if(s.complaints>=4)return no('Refusé : trop de plaintes sur ce lieu. Laisse passer quelques jours.');
+  if(S.mode==='histoire'){const st=StorySystem.state,c=this.permitCost();if(st.money<c)return no('Il faut '+c+' € de frais de dossier.');st.money-=c;StorySystem.shown=''}
+  s.permit={volume:.6,crowd:Math.round(SITES[id].crowd*.6)};
+  Law.message('Mairie fictive de Val-Fictif','Autorisation accordée pour '+Drive.spotName(id)+' : '+this.restrictions(id)+'. Valable pour un événement.');
+  Law.award('r_accord');save();return true},
+ clean(id){if(S.env!==id||S.party)return false;this.spot(id).dirt=0;UI.toast('Déchets ramassés. Le terrain est propre.');save();return true},
+ note(id,text){const s=this.spot(id);s.history.unshift('Jour '+Law.state.day+' : '+text);s.history.length=Math.min(8,s.history.length)}
+};
+/* ---------- matériel saisi, restitution, marché et entraide ---------- */
+const ConfiscationSystem={
+ owned(type){return Math.max(0,(STARTER[type]||0)+(Law.state.stock[type]||0))},
+ seizable(){return S.items.filter(i=>!i.fixed&&(SEIZABLE.includes(CAT[i.type].band)||SEIZE_ROLES.includes(CAT[i.type].role)&&CAT[i.type].cat!=='deco'))},
+ value(type){return GEAR_PRICE[type]||Math.max(40,Math.round((CAT[type].rms||CAT[type].watt||400)/10))},
+ /* partielle : un tiers du matériel installé ; complète : tout */
+ seize(all,definitive,spot){const list=this.seizable();if(!list.length)return[];
+  const order=i=>['mixer','source','amp','gen'].includes(CAT[i.type].role)?0:1;
+  const picked=all?list:list.slice().sort((a,b)=>order(a)-order(b)).slice(0,Math.max(1,Math.ceil(list.length/3)));
+  const count={};for(const it of picked){count[it.type]=(count[it.type]||0)+1;removeItem(it)}
+  const l=Law.state;for(const[type,n]of Object.entries(count)){if(S.mode==='histoire')l.stock[type]=(l.stock[type]||0)-n;
+   l.seized.push({id:(l.seized.at(-1)?.id||0)+1,type,n,spot,definitive,day:l.day,ready:null,contested:false,weak:RiskSystem.index(spot)<70||!!RiskSystem.spot(spot).permit})}
+  l.seized=l.seized.slice(-60);l.lost=l.rebuild=true;S.undo=[];S.links=S.links.filter(x=>byId(x[0])&&byId(x[1]));Build.selected=null;changed();
+  return Object.entries(count)},
+ fee(r){return S.mode!=='histoire'?0:Math.round(this.value(r.type)*r.n*(DifficultyManager.level.fee))},
+ find(id){return Law.state.seized.find(r=>r.id===id)},
+ /* demande de restitution : frais, puis délai en jours */
+ request(id){const r=this.find(id);if(!r||r.definitive||r.ready!==null)return false;const cost=this.fee(r);
+  if(S.mode==='histoire'){const st=StorySystem.state;if(st.money<cost){UI.toast('Il faut '+cost+' € de frais de dossier. Les missions et l’entraide peuvent t’aider.');return false}st.money-=cost;StorySystem.shown=''}
+  r.ready=Law.state.day+(S.mode!=='histoire'?0:Law.state.diff==='hardcore'?3:1);UI.toast(r.ready>Law.state.day?'Dossier déposé. Restitution au jour '+r.ready+'.':'Dossier traité.');save();return true},
+ /* recours fictif, une seule fois : il aboutit si la saisie reposait sur peu d'éléments */
+ contest(id){const r=this.find(id);if(!r||r.contested)return false;r.contested=true;
+  if(r.weak){r.definitive=false;r.ready=Law.state.day+1;Law.message('Commission fictive de recours','Recours accepté : le dossier était léger. Restitution gratuite au jour '+r.ready+'.')}
+  else Law.message('Commission fictive de recours','Recours rejeté : les faits reprochés sont établis.');save();return true},
+ collect(id){const l=Law.state,r=this.find(id);if(!r||r.definitive||r.ready===null||r.ready>l.day)return false;
+  if(S.mode==='histoire')l.stock[r.type]=(l.stock[r.type]||0)+r.n;l.seized.splice(l.seized.indexOf(r),1);UI.toast('Matériel restitué : '+r.n+' × '+CAT[r.type].name+'. Il est de retour dans le fourgon.');Law.checkRebuild();UI.refresh();save();return true},
+ price(type){return Math.round(GEAR_PRICE[type]*DifficultyManager.level.price)},
+ buy(type){if(S.mode!=='histoire'||!GEAR_PRICE[type])return false;const st=StorySystem.state,c=this.price(type),max=STARTER[type]||4;
+  if(this.owned(type)>=max){UI.toast('Tu en as déjà assez.');return false}if(st.money<c){UI.toast('Il manque '+(c-st.money)+' €.');return false}
+  st.money-=c;StorySystem.shown='';Law.state.stock[type]=(Law.state.stock[type]||0)+1;UI.toast('Acheté d’occasion : '+CAT[type].name+'.');Law.checkRebuild();UI.refresh();save();return true},
+ missing(){return['gen20','armmono','mixer','controleur','ampli','scooper','top'].find(t=>this.owned(t)<(STARTER[t]||0))},
+ aidReady(){return S.mode==='histoire'&&!!this.missing()&&Law.state.day>=Law.state.aidDay},
+ /* filet de sécurité : la progression ne peut pas se bloquer */
+ aid(){if(!this.aidReady())return false;const l=Law.state,t=this.missing();l.stock[t]=(l.stock[t]||0)+1;l.aidDay=l.day+DifficultyManager.level.aid;
+  Law.message('Collectif ami','On te dépanne : 1 × '+CAT[t].name+'. Il est dans le fourgon.');Law.checkRebuild();UI.refresh();save();return true}
+};
+/* ---------- événements pendant la teuf ---------- */
+const EventSystem={rng:Math.random,
+ incident(id,text,rep){const s=RiskSystem.spot(id);s.incidents++;if(Law.session)Law.session.incident=true;ReputationSystem.add(-rep);RiskSystem.note(id,text);Law.message('Incident',text);Banner.show('Incident',text)},
+ tick(id,dt){const se=Law.session,s=RiskSystem.spot(id);
+  if(Object.keys(S.trips).length&&!se.tripped){se.tripped=true;if(DifficultyManager.on('events'))this.incident(id,'Une protection a sauté pendant la fête.',1)}
+  /* plaintes : volume fort, nuit, nombre d'enceintes */
+  if(Sound.playing){const night=S.hour>=22||S.hour<7;s.noise=(s.noise||0)+Math.max(0,Sound.volume-.5)*E.active.length*.35*(s.permit?.4:1)*(night?1.5:1)*dt;
+   if(s.noise>=100){s.noise=0;s.complaints++;RiskSystem.note(id,'plainte pour le bruit');Law.message('Voisinage','Un voisin s’est plaint du volume à '+Drive.spotName(id)+'. Baisser le son limite les plaintes.')}}
+  if(!DifficultyManager.on('events')||(se.next-=dt)>0)return;se.next=30;
+  const crowd=Law.crowd(),full=crowd>SITES[id].crowd*.8;
+  if(crowd>10&&this.rng()<(full?.15:.04))this.incident(id,full?'Malaise dans une foule trop dense. Les secours du collectif interviennent.':'Un participant fait un malaise. Les secours du collectif interviennent.',2)}
+};
+/* ---------- interventions ---------- */
+const AuthoritySystem={rng:Math.random,anim:0,
+ check(id,dt){const se=Law.session;if(Law.state.pending||se.visited||!DifficultyManager.on('interventions')||DifficultyManager.calm())return;
+  if(se.time<45||(se.check-=dt)>0)return;se.check=20;const r=RiskSystem.index(id);if(r>=35&&this.rng()<(r-30)/150)this.start(id)},
+ start(id){const r=RiskSystem.index(id),why=RiskSystem.factors(id).filter(f=>f[1]>0&&f[0]!=='Rassemblement').sort((a,b)=>b[1]-a[1]).slice(0,3).map(f=>f[0]);
+  Law.state.pending={spot:id,step:'controle',risk:r,refused:0,why};this.anim=0;if(Law.session)Law.session.visited=true;this.show();save()},
+ band:r=>r<50?0:r<65?1:r<80?2:3,
+ show(){const p=Law.state.pending,box=$('officer');if(!p){box.hidden=true;return}
+  const permit=RiskSystem.spot(p.spot).permit,visible=DifficultyManager.on('police');
+  $('officerwho').textContent=visible?'Agente Duval':'Appel de la préfecture fictive';
+  const why=p.why.length?' Motif : '+p.why.join(', ').toLowerCase()+'.':' Simple contrôle de routine.';
+  $('officertext').textContent=p.step==='volume'?'« Il faut baisser le son maintenant. Sinon nous arrêtons la soirée. »'+why:'« Bonsoir, contrôle administratif. Qui organise ? »'+why;
+  const b=(act,label)=>el('button',{'data-act':act,onclick:()=>this.choose(act)},label);
+  $('officerbtns').replaceChildren(...(p.step==='volume'?[b('baisser','Baisser le son'),b('arreter','Arrêter la fête'),b('refuser','Refuser')]
+   :[permit&&b('permis','Présenter l’autorisation'),b('baisser','Discuter et baisser le son'),b('arreter','Arrêter et évacuer'),b('contester','Contester (procédure)'),b('refuser','Continuer la fête')].filter(Boolean)));
+  box.hidden=false},
+ choose(act){const p=Law.state.pending;if(!p)return;const id=p.spot,permit=RiskSystem.spot(id).permit;let level=this.band(p.risk);
+  if(act==='permis'&&permit){if(!RiskSystem.permitBroken(id))return this.close('« Tout est en règle. Bonne soirée. »',2,'contrôle sans suite');p.why=['Conditions de l’autorisation non respectées',...p.why]}
+  else if(act==='baisser'){Sound.volume=Math.min(Sound.volume,.35);UI.refresh();if(level<=1)return this.close('« Merci. Gardez ce volume. C’est un avertissement. »',-1,'avertissement');level-=1}
+  else if(act==='arreter'){if(S.party)toggleParty();if(level<3)return this.close('« Merci pour votre coopération. La soirée s’arrête là, sans autre suite. »',1,'soirée arrêtée à la demande');level=2}
+  else if(act==='contester'){if(permit&&!RiskSystem.permitBroken(id)||p.risk<50)return this.close('« Après vérification, votre contestation est fondée. »',0,'contestation admise');level+=1}
+  else if(act==='refuser'){p.refused++;level+=1}
+  this.sanction(id,level,p)},
+ sanction(id,level,p){if(level<=0)return this.close('« Ce sera un avertissement. »',-1,'avertissement');
+  if(level===1&&p.step!=='volume'){p.step='volume';return this.show()}
+  const diff=DifficultyManager.level,hard=S.mode==='histoire'&&Law.state.diff==='hardcore';if(level===1)level=2;
+  if(S.party)toggleParty();
+  let text='« La soirée est terminée, le public doit partir. »',history='soirée interrompue et public évacué',rep=5,ban=1;
+  if(DifficultyManager.on('fines')){const amount=Math.round((diff.fine||150)*(level>=4?2:level===3?1.5:1));let paid=amount;
+   if(S.mode==='histoire'){const st=StorySystem.state;paid=Math.min(st.money,amount);st.money-=paid;StorySystem.shown=''}else Law.state.sandboxFines+=amount;
+   text+=' Amende virtuelle : '+amount+' €'+(paid<amount?' (payée à hauteur de '+paid+' €)':'')+'.';history+=', amende de '+amount+' €'}
+  if(level>=3&&DifficultyManager.on('seizures')){const all=level>=4,definitive=S.mode==='histoire'&&(hard?level>=4||p.refused>0:level>=4&&p.refused>1);
+   const taken=ConfiscationSystem.seize(all,definitive,id);
+   if(taken.length){const list=taken.map(([t,n])=>n+' × '+CAT[t].name).join(', ');text+=' '+(all?'Tout le matériel installé est saisi':'Une partie du matériel est saisie')+(definitive?' définitivement':' à titre temporaire')+' : '+list+'.';history+=', saisie : '+list;rep=all?20:10;ban=2}}
+  RiskSystem.spot(id).ban=ban;RiskSystem.spot(id).permit=null;Law.state.sanctioned=true;if(Law.session)Law.session.sanction=true;
+  this.close(text,-rep,history,true)},
+ close(text,rep,history,sanction){const p=Law.state.pending,id=p.spot;ReputationSystem.add(rep);RiskSystem.note(id,history);
+  Law.message(sanction?'Décision à '+Drive.spotName(id):'Contrôle à '+Drive.spotName(id),text+(sanction?' Raisons : '+(p.why.join(', ').toLowerCase()||'contrôle')+'.'+(DifficultyManager.story?' Téléphone > Matériel saisi et Entraide pour repartir.':''):''));
+  Law.state.pending=null;
+  $('officertext').textContent=text+(sanction&&p.why.length?' Raisons : '+p.why.join(', ').toLowerCase()+'.':'');
+  $('officerbtns').replaceChildren(el('button',{class:'acid','data-act':'ok',onclick:()=>$('officer').hidden=true},'Compris'));$('officer').hidden=false;
+  StorySystem.shown='';save()},
+ /* véhicule et deux agents, dessinés tant que l'intervention dure */
+ scene(dt,t,w,meshes){const p=Law.state.pending,patrol=!p&&!DifficultyManager.story&&Law.state.tog.police&&!Law.state.tog.interventions&&S.party;
+  if(!(p&&p.spot===S.env&&DifficultyManager.on('police'))&&!patrol)return;
+  this.anim+=dt;const at=(f,side)=>Env.clampCrowd(w.x+w.fx*f+w.fz*side,w.z+w.fz*f-w.fx*side),[cx,cz]=at(Math.max(17,40-this.anim*9),9);
+  const car=meshFor('voiture','#e8e8e6',0),rot=w.rot+Math.PI;meshes.add(car);R.put(car,M4.trs(cx,groundH(cx,cz),cz,rot));shadowRect(fx.blob,cx,cz,rot,.9,2.1,.65,.55);
+  const flash=(t*3%1)<.5;sprite(fx.glow,[cx+(flash?.35:-.35),groundH(cx,cz)+1.85,cz],.35,flash?[.15,.35,1]:[.3,.6,1],1);
+  if(patrol)return;const walk=this.anim<4;
+  for(const side of[-.7,.7]){const[x,z]=at(Math.max(6,16-this.anim*2.6),6+side),face=Math.atan2(w.x-x,w.z-z),g=walk?Math.sin(t*7+side*4):0;
+   figure(M4.trs(x,groundH(x,z),z,face),{shirt:tint('#16233f'),sleeve:tint('#16233f'),pants:tint('#10162a'),skin:tint(SKIN[side>0?0:2]),hair:tint('#0d1020'),style:2,lean:.02,nod:0,leg:[g*.5,-g*.5],knee:[0,0],arm:[-g*.4,g*.4],elbow:[.2,.2]});shadowDisc(fx.blob,x,z,.45,.55)}}
+};
+/* ---------- chef d'orchestre : séances, jours, messages, sauvegarde ---------- */
+const Law={session:null,
+ get state(){return S.law||(S.law=newLaw())},
+ sanitize(d){const l=newLaw(),n=(v,a,b,def)=>Number.isFinite(v)?clamp(v,a,b):def,str=v=>String(v).slice(0,400);S.law=l;this.session=null;
+  if(!d)return;if(DIFFICULTIES[d.diff])l.diff=d.diff;for(const k in l.tog)l.tog[k]=!!d.tog?.[k];
+  l.rep=n(d.rep,0,100,50);l.day=n(d.day,1,1e5,1);l.unread=n(d.unread,0,99,0);l.aidDay=n(d.aidDay,0,1e5,0);l.sandboxFines=n(d.sandboxFines,0,1e9,0);
+  for(const k of['sanctioned','rebuild','lost'])l[k]=!!d[k];
+  for(const[id,s]of Object.entries(d.spots||{}))if(Object.hasOwn(SITES,id)&&s)l.spots[id]={complaints:n(s.complaints,0,99,0),incidents:n(s.incidents,0,99,0),dirt:n(s.dirt,0,100,0),ban:n(s.ban,0,30,0),noise:n(s.noise,0,100,0),permit:s.permit&&Number.isFinite(s.permit.volume)&&Number.isFinite(s.permit.crowd)?{volume:s.permit.volume,crowd:s.permit.crowd}:null,history:Array.isArray(s.history)?s.history.slice(0,8).map(str):[]};
+  for(const[t,v]of Object.entries(d.stock||{}))if(Object.hasOwn(CAT,t)&&Number.isFinite(v))l.stock[t]=v;
+  if(Array.isArray(d.seized))l.seized=d.seized.filter(r=>r&&Object.hasOwn(CAT,r.type)&&Number.isFinite(r.id)&&r.n>0&&Object.hasOwn(SITES,r.spot)).slice(-60).map(r=>({id:r.id,type:r.type,n:r.n,spot:r.spot,definitive:!!r.definitive,day:n(r.day,1,1e5,1),ready:Number.isFinite(r.ready)?r.ready:null,contested:!!r.contested,weak:!!r.weak}));
+  if(Array.isArray(d.log))l.log=d.log.filter(m=>m&&m.from).slice(0,30).map(m=>({from:str(m.from),text:str(m.text),day:n(m.day,1,1e5,1)}));
+  if(['open','done'].includes(d.soli))l.soli=d.soli;if(d.lend&&Object.hasOwn(CAT,d.lend.type))l.lend={type:d.lend.type,back:n(d.lend.back,1,1e5,1)};
+  const p=d.pending;if(p&&Object.hasOwn(SITES,p.spot))l.pending={spot:p.spot,step:p.step==='volume'?'volume':'controle',risk:n(p.risk,0,100,50),refused:n(p.refused,0,9,0),why:Array.isArray(p.why)?p.why.slice(0,5).map(str):[]}},
+ reset(){S.law=newLaw();this.session=null;$('officer').hidden=true;$('phone').hidden=true},
+ crowd(){return people.filter(p=>!p.leaving).length},
+ message(from,text){const l=this.state;l.log.unshift({from,text,day:l.day});l.log.length=Math.min(30,l.log.length);l.unread++;if(!$('phone').hidden)this.render()},
+ award(id){if(S.mode!=='histoire')return;const st=StorySystem.state,m=RISK_MISSIONS.find(r=>r[0]===id);if(!m||st.rewarded.includes(id))return;
+  st.rewarded.push(id);st.xp+=m[2];StorySystem.shown='';Banner.show('Mission réussie : '+m[1],'+'+m[2]+' XP')},
+ checkRebuild(){const l=this.state;if(S.mode==='histoire'&&l.lost&&Object.entries(STARTER).every(([t,n])=>ConfiscationSystem.owned(t)>=n))this.award('r_renaissance')},
+ blockParty(){const s=SITES[S.env]&&this.state.spots[S.env];if(s?.ban&&(DifficultyManager.on('interventions'))){UI.toast('Lieu indisponible encore '+s.ban+' jour(s). Passe au lendemain depuis le téléphone, au garage.');return true}return false},
+ /* quitter un lieu pendant un contrôle n'est pas possible */
+ blockLeave(){if(!this.state.pending)return false;UI.toast('Réponds d’abord au contrôle.');return true},
+ nextDay(){const l=this.state;if(S.env!=='garage'||S.party){UI.toast('Rentre au garage et coupe le son pour passer au lendemain.');return false}
+  l.day++;for(const s of Object.values(l.spots)){s.complaints=Math.max(0,s.complaints-1);s.ban=Math.max(0,s.ban-1);s.dirt=Math.max(0,s.dirt-10);s.noise=0}
+  for(const r of l.seized)if(r.ready===l.day)this.message('Greffe fictif','Ton matériel peut être récupéré : '+r.n+' × '+CAT[r.type].name+'.');
+  if(l.lend&&l.day>=l.lend.back){l.stock[l.lend.type]=(l.stock[l.lend.type]||0)+1;this.message('Collectif Les Ondes','Merci ! On te rend ton '+CAT[l.lend.type].name+'.');l.lend=null;this.checkRebuild()}
+  if(S.mode==='histoire'&&!l.soli&&l.day>=3){l.soli='open';this.message('Collectif Les Ondes','On a tout perdu après une soirée. Un caisson prêté ou 100 € nous aideraient. Réponds depuis l’onglet Entraide.')}
+  UI.refresh();save();return true},
+ help(way){const l=this.state;if(l.soli!=='open')return false;
+  if(way==='gear'){if(ConfiscationSystem.owned('scooper')<2||placed('scooper').length>=ConfiscationSystem.owned('scooper')){UI.toast('Il te faut un caisson disponible, et en garder un.');return false}l.stock.scooper=(l.stock.scooper||0)-1;l.lend={type:'scooper',back:l.day+2}}
+  else{const st=StorySystem.state;if(st.money<100){UI.toast('Il faut 100 €.');return false}st.money-=100}
+  l.soli='done';ReputationSystem.add(10);this.message('Collectif Les Ondes','On n’oubliera pas.');this.award('r_soli');UI.refresh();save();return true},
+ /* bilan d'une soirée quand le son s'arrête */
+ finish(){const se=this.session;this.session=null;if(!se||se.time<20)return;const id=se.spot,s=RiskSystem.spot(id),l=this.state;
+  const real=se.time>=60&&se.peak>=10;s.dirt=Math.min(100,s.dirt+Math.round(se.peak/5));
+  const f=S.atlas.found[id]||(S.atlas.found[id]={});if(se.peak>=10){f.events=(f.events||0)+1;f.best=Math.max(f.best||0,se.peak)}
+  if(se.sanction){RiskSystem.note(id,'événement annulé, '+se.peak+' personnes')}
+  else if(real){RiskSystem.note(id,'événement de '+se.peak+' personnes'+(se.incident?', avec incident':', sans incident'));
+   if(!se.incident){ReputationSystem.add(5);this.award('r_calme')}if(l.sanctioned){l.sanctioned=false;this.award('r_nouveau')}
+   s.permit=null}
+  scheduleSave()},
+ update(dt){const l=this.state;
+  if(l.pending&&$('officer').hidden&&l.pending.spot===S.env)AuthoritySystem.show();
+  if(l.pending)return;
+  if(!S.party||!SITES[S.env]){if(this.session)this.finish();return}
+  if(this.session&&this.session.spot!==S.env)this.finish();
+  const se=this.session||(this.session={spot:S.env,time:0,peak:0,check:5,next:30});
+  se.time+=dt;se.peak=Math.max(se.peak,this.crowd());
+  if(!DifficultyManager.calm())EventSystem.tick(S.env,dt);
+  if(l.rebuild&&Sound.playing&&E.active.length>=2&&(se.rebuilt=(se.rebuilt||0)+dt)>=20){l.rebuild=false;this.award('r_zero')}
+  AuthoritySystem.check(S.env,dt)},
+ /* ---------- téléphone ---------- */
+ tab:'messages',
+ open(tab){cancel();this.tab=tab||this.tab;$('sites').hidden=true;$('phone').hidden=false;this.render()},
+ render(){const l=this.state,story=S.mode==='histoire',money=story?StorySystem.state.money:0;if(this.tab==='messages')l.unread=0;
+  const btn=(label,fn,attrs={})=>el('button',{onclick:()=>{fn();this.render()},...attrs},label),card=(...k)=>el('div',{class:'card'},...k);
+  const tabs=[['messages','Messages'],['spots','Lieux'],['seized','Matériel saisi'],['help','Entraide'],['settings','Réglages']];
+  $('phonetabs').replaceChildren(...tabs.map(([k,n])=>el('button',{'data-tab':k,'aria-pressed':String(this.tab===k),onclick:()=>{this.tab=k;this.render()}},n)));
+  $('phonesum').textContent='Jour '+l.day+' · Réputation '+l.rep+'/100 ('+ReputationSystem.label()+')'+(story?' · '+money+' €':'');
+  let kids=[];
+  if(this.tab==='messages')kids=l.log.length?l.log.map(m=>card(el('b',{},m.from),el('small',{},'Jour '+m.day),el('span',{},m.text))):[el('p',{},'Aucun message.')];
+  if(this.tab==='spots')kids=Object.keys(SITES).filter(id=>S.atlas.found[id]||!story).map(id=>{const v=RiskSystem.index(id),z=RiskSystem.zone(v);
+   return card(el('b',{},Drive.spotName(id)),el('span',{style:'color:'+z[2]},'Zone '+z[0]+' · '+v+'/100'),el('small',{},RiskSystem.status(id)),btn('Fiche',()=>{$('phone').hidden=true;Drive.openSheet(id)}))});
+  if(this.tab==='seized'){kids=l.seized.length?l.seized.map(r=>card(el('b',{},r.n+' × '+CAT[r.type].name),
+     el('small',{},'Saisi au jour '+r.day+' à '+Drive.spotName(r.spot)+' · '+(r.definitive?'définitif':r.ready===null?'temporaire':r.ready>l.day?'restitution au jour '+r.ready:'à récupérer')),
+     el('div',{class:'row'},!r.definitive&&r.ready===null&&btn('Demander la restitution'+(story?' ('+ConfiscationSystem.fee(r)+' €)':''),()=>ConfiscationSystem.request(r.id),{'data-act':'demander'}),
+      !r.definitive&&r.ready!==null&&r.ready<=l.day&&btn('Récupérer',()=>ConfiscationSystem.collect(r.id),{class:'acid','data-act':'recuperer'}),
+      !r.contested&&(r.definitive||r.ready===null)&&btn('Contester',()=>ConfiscationSystem.contest(r.id),{'data-act':'recours'})))):[el('p',{},'Aucun matériel saisi.')];
+   if(!story&&l.sandboxFines)kids.push(el('p',{},'Amendes cumulées : '+l.sandboxFines+' €'))}
+  if(this.tab==='help'){if(!story)kids=[el('p',{},'En sandbox, le matériel est illimité.')];else{
+    kids=[card(el('b',{},'Entraide entre collectifs'),el('small',{},'Une pièce manquante du matériel de départ, offerte'+(DifficultyManager.level.aid>1?' tous les deux jours.':' une fois par jour.')),
+      btn('Demander de l’aide',()=>ConfiscationSystem.aid(),{disabled:!ConfiscationSystem.aidReady(),'data-act':'aide'}))];
+    if(l.soli==='open')kids.push(card(el('b',{},'Collectif Les Ondes'),el('small',{},'Ils ont perdu leur matériel.'),el('div',{class:'row'},btn('Prêter un caisson (2 jours)',()=>this.help('gear'),{'data-act':'preter'}),btn('Donner 100 €',()=>this.help('money'),{'data-act':'donner'}))));
+    kids.push(el('h4',{},'Marché de l’occasion'),...Object.keys(GEAR_PRICE).map(t=>el('div',{class:'row'},el('span',{class:'grow'},CAT[t].name+' · tu en as '+ConfiscationSystem.owned(t)),btn(ConfiscationSystem.price(t)+' €',()=>ConfiscationSystem.buy(t),{'data-buy':t,disabled:ConfiscationSystem.owned(t)>=(STARTER[t]||4)}))))}}
+  if(this.tab==='settings'){
+   if(story)kids=[el('p',{},'Difficulté'),...Object.entries(DIFFICULTIES).map(([k,d])=>btn(d.name+' : '+d.desc,()=>DifficultyManager.set(k),{'data-diff':k,'aria-pressed':String(l.diff===k),disabled:!!l.pending})),el('small',{},'Aucune intervention pendant les cinq missions d’apprentissage.')];
+   else kids=[el('p',{},'Sandbox : tout est désactivé tant que tu ne l’actives pas.'),...[['police','Forces de l’ordre visibles'],['interventions','Interventions'],['fines','Amendes'],['seizures','Saisies'],['events','Événements aléatoires']].map(([k,n])=>el('label',{class:'check'},el('input',{type:'checkbox','data-tog':k,checked:l.tog[k],onchange:e=>DifficultyManager.toggle(k,e.target.checked)}),n))];
+  }
+  if(this.tab!=='settings')kids.unshift(btn(S.env==='garage'?'Passer au lendemain':'Lendemain : depuis le garage',()=>this.nextDay(),{disabled:S.env!=='garage'||S.party,'data-act':'lendemain'}));
+  $('phonebody').replaceChildren(...kids.filter(Boolean));this.badge()},
+ badge(){const b=$('phonebtn'),t='📱 Téléphone'+(this.state.unread?' ('+this.state.unread+')':'');if(b.textContent!==t)b.textContent=t},
+ /* lignes ajoutées à la fiche d'un spot */
+ sheet(id){if(!SITES[id])return[];const s=RiskSystem.spot(id),v=RiskSystem.index(id),z=RiskSystem.zone(v),box=el('div',{class:'card risk'});
+  box.append(el('b',{style:'color:'+z[2]},'Zone '+z[0]+' : '+z[1]+' ('+v+'/100)'),
+   el('small',{},RiskSystem.factors(id).map(f=>f[0]+' '+(f[1]>0?'+':'')+f[1]).join(' · ')),
+   el('span',{},'Statut : '+RiskSystem.status(id)),el('span',{},'Restrictions : '+RiskSystem.restrictions(id)),
+   el('span',{},'Plaintes : '+s.complaints+' · Incidents : '+s.incidents+' · Déchets : '+s.dirt+' %'),
+   el('div',{class:'row'},id!=='garage'&&!s.permit&&el('button',{'data-act':'permis',onclick:()=>{RiskSystem.requestPermit(id);Drive.openSheet(id)}},'Demander une autorisation'+(S.mode==='histoire'?' ('+RiskSystem.permitCost()+' €)':'')),
+    S.env===id&&!S.party&&s.dirt>0&&el('button',{'data-act':'nettoyer',onclick:()=>{RiskSystem.clean(id);Drive.openSheet(id)}},'Ramasser les déchets')),
+   el('small',{},s.history.length?s.history.join(' / '):'Aucun historique.'));
+  return[box]},
+ bind(){$('phonebtn').onclick=()=>this.open();$('phoneclose').onclick=()=>$('phone').hidden=true}
+};
+
 /* TRIBE : menu principal (fête animée en fond) et passage entre les modes. */
 const el_=(...a)=>el(...a);
 const Game={
  /* fresh : repartir de zéro dans ce mode */
  enter(mode,{fresh=false,keep=false,data=null}={}){
-  Menu.hide();$('sites').hidden=true;for(const id of['map','sheet','ask'])$(id).hidden=true;Drive.peak=0;Drive.v=0;StorySystem.roadOpen=false;document.body.classList.remove('road');cam.mode='orbit';Sound.init();cancel();if(Sound.playing)Sound.pause();Banner.clear();DialogueSystem.clear();
+  Menu.hide();$('sites').hidden=true;for(const id of['map','sheet','ask'])$(id).hidden=true;Law.session=null;$('officer').hidden=true;$('phone').hidden=true;Drive.v=0;StorySystem.roadOpen=false;document.body.classList.remove('road');cam.mode='orbit';Sound.init();cancel();if(Sound.playing)Sound.pause();Banner.clear();DialogueSystem.clear();
   S.party=false;people.length=particles.length=guests.length=0;delete S.hourGoal;
   const prefs={...Menu.currentPrefs()},old=StorySystem.state;
   S.mode=mode;const d=data||(fresh?null:SaveSystem.read(SaveSystem.key()));
   if(!(d&&loadData(d))){
    if(mode==='histoire'){StorySystem.state=old;StorySystem.newGame(keep)}
-   else Object.assign(S,{env:'foret',sites:{},drive:null,atlas:newAtlas(),items:[],links:[],gens:{},walls:{},undo:[],nextId:1,simple:true,hour:17})}
+   else Object.assign(S,{env:'foret',sites:{},drive:null,atlas:newAtlas(),law:null,items:[],links:[],gens:{},walls:{},undo:[],nextId:1,simple:true,hour:17})}
   S.strobe=prefs.strobe;S.quality=prefs.quality;S.magnet=prefs.magnet;S.trips={};Sound.setVolume(prefs.volume);if(mode==='histoire')S.simple=false;
   document.body.classList.toggle('histoire',mode==='histoire');applyQuality();evaluate(0);
   if(innerWidth<900||mode==='histoire'){$('panel').hidden=true;$('catalog').hidden=true}else{$('panel').hidden=false;$('catalog').hidden=false}
@@ -1816,7 +2076,7 @@ const Menu={screen:'main',armed:false,
     const entries=[['Sauvegarde automatique',SaveSystem.key(mode)],...[1,2,3].map(n=>['Emplacement '+n,SaveSystem.slotKey(n,mode)])];
     for(const[name,key]of entries){const info=SaveSystem.describe(key);kids.push(row(el('span',{class:'grow'},name+' : '+(info||'vide')),info&&btn('Charger',()=>Game.enter(mode,{data:SaveSystem.read(key)}))))}}}
   if(screen==='profile'){const name=el('input',{type:'text',id:'pname',maxlength:24,value:profile.name,placeholder:'Ton nom','aria-label':'Nom du joueur',onchange:e=>{profile.name=e.target.value.trim();AchievementSystem.write()}});
-   kids=[name,p('Niveau '+lv+' · '+ExperienceSystem.grade(lv)),el('progress',{max:1,value:ExperienceSystem.progress(state.xp),'aria-label':'Expérience'}),p(state.xp+' XP · '+(story?state.money:START_MONEY)+' € virtuels (les magasins ne sont pas encore ouverts).'),h('Journal des missions'),el('ul',{},...[...EXPLORE,SPOTS.foret.mission,SPOTS.hangar.mission].map(([id,t,x])=>el('li',{},(state.rewarded.includes(id)?'✔ ':'○ ')+'Exploration : '+t+' · '+x+' XP'))),
+   kids=[name,p('Niveau '+lv+' · '+ExperienceSystem.grade(lv)),el('progress',{max:1,value:ExperienceSystem.progress(state.xp),'aria-label':'Expérience'}),p(state.xp+' XP · '+(story?state.money:START_MONEY)+' € virtuels (les magasins ne sont pas encore ouverts).'),h('Journal des missions'),el('ul',{},...RISK_MISSIONS.map(([id,t,x,d])=>el('li',{},(state.rewarded.includes(id)?'✔ ':'○ ')+t+' · '+x+' XP : '+d))),el('ul',{},...[...EXPLORE,SPOTS.foret.mission,SPOTS.hangar.mission].map(([id,t,x])=>el('li',{},(state.rewarded.includes(id)?'✔ ':'○ ')+'Exploration : '+t+' · '+x+' XP'))),
     el('ul',{},...MISSIONS.map((m,i)=>el('li',{},(state.rewarded.includes(m.id)?'✔ ':story&&state.mission===i?'▶ ':'○ ')+m.title+' · '+m.xp+' XP')),...FUTURE.map(([t,x])=>el('li',{class:'soon'},'🔒 '+t+' · '+x+' XP (pas encore jouable)'))),
     story&&btn('Rejouer le prologue (l’XP gagnée est conservée)',()=>{StorySystem.state=state;prologue(true)})]}
   if(screen==='stats'){const s=profile.stats,time=v=>Math.floor(v/3600)+' h '+String(Math.floor(v/60%60)).padStart(2,'0')+' min';
@@ -1827,7 +2087,7 @@ const Menu={screen:'main',armed:false,
     el('label',{},'Volume',el('input',{type:'range',id:'mvol',min:0,max:1,step:.01,value:pf.volume,onchange:e=>{this.set('volume',+e.target.value);Sound.setVolume(+e.target.value)}})),
     check('mstrobe','Activer les stroboscopes (à éviter en cas de photosensibilité)',pf.strobe,v=>this.set('strobe',v)),check('mmagnet','Aimant de placement',pf.magnet,v=>this.set('magnet',v)),check('mfps','Afficher les images par seconde',Perf.show,v=>Perf.show=v),
     btn('Revoir l’introduction animée',()=>{this.hide();Intro.start()})]}
-  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 13')];
+  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 14')];
   if(screen!=='main')kids.push(btn('← Retour',()=>this.show('main'),'',{id:'m_back'}));
   body.replaceChildren(...kids.filter(Boolean))},
  /* préférences du joueur, communes aux deux modes */
@@ -1906,7 +2166,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     Perf.report&&el('textarea',{id:'perfbox',rows:8,readonly:true,'aria-label':'Rapport de fluidité'},Perf.report),Perf.report&&row(btn('Copier le rapport',()=>{$('perfbox').select();navigator.clipboard?.writeText(Perf.report).then(()=>this.toast('Rapport copié.'),()=>this.toast('Copie refusée : sélectionnez le texte.'))},'grow')),
     !story&&h('Mes murs'),!story&&row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...(story?[]:Object.keys(S.walls)).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 13'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 14'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
     row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{const d=SaveSystem.read(SaveSystem.key());if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{const d=JSON.parse(area.value);if((d.mode||'libre')!==S.mode){this.toast('Ce code vient de l’autre mode de jeu.');return}ok=loadData(d)}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     !story&&h('Scène'),!story&&row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
@@ -1939,6 +2199,7 @@ const Schema={from:null,show:{power:false,xlr:true,speakon:true},
    const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`);path.setAttribute('class',k);svg.append(path)}}
 };
 function toggleParty(){
+ if(!S.party&&Law.blockParty())return;
  if(!S.party&&(S.env==='route'||S.mode==='histoire'&&!Env.unlocked(S.env))){UI.toast(S.env==='route'?'Pas de teuf au volant.':'Organiser ici demande le niveau '+SITES[S.env].level+'.');return}
  if(S.party){S.party=false;Sound.pause();S.hourGoal=17}
  else{S.party=true;S.hourGoal=23.5;Sound.play();evaluate(0);
@@ -1992,6 +2253,9 @@ function pollPad(dt){let g=null;try{g=[...(navigator.getGamepads?.()||[])].find(
  if(Menu.visible()){const list=[...$('welcome').querySelectorAll('button:not([disabled]),select,input')],i=list.indexOf(document.activeElement),step=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0;
   if(step)list[(i+step+list.length)%list.length]?.focus();if(hit(0))(i<0?list[0]?.focus():document.activeElement.click());if(hit(1))Menu.back();padPrev=b;return}
  if(Intro.on){if(b.some((v,i)=>v&&!padPrev[i]))Intro.end();padPrev=b;return}
+ /* téléphone et contrôle : croix pour choisir, A pour valider, B pour fermer */
+ const box=!$('officer').hidden?$('officer'):!$('phone').hidden?$('phone'):null;
+ if(box){const list=[...box.querySelectorAll('button:not([disabled]),input')];let i=list.indexOf(document.activeElement);const step=hit(13)||hit(15)?1:hit(12)||hit(14)?-1:0;if(step||i<0&&hit(0))list[(i<0?0:i+step+list.length)%list.length]?.focus();else if(hit(0))document.activeElement.click();if(hit(1)&&box===$('phone'))box.hidden=true;padPrev=b;return}
  if(S.env==='route'){Drive.pad(hit);if(S.drive?.foot){move(lx,-ly,0,dt,false);look(-rx*dt*420*-1,ry*dt*380)}padPrev=b;return}
  move(lx,-ly,(g.buttons[7]?.value||0)-(g.buttons[6]?.value||0),dt,false);look(-rx*dt*420*(cam.mode==='orbit'?1:-1),ry*dt*380);
  const r=cvs.getBoundingClientRect();
@@ -2022,12 +2286,12 @@ function boot(restored){
  for(const[id,vol,txt]of[['wsafe',.6,'Volume réglé à 60 %.'],['wmax',1,'Volume à 100 % : les protections peuvent sauter.']])$(id).onclick=()=>{const msg=autoWire();startup();Sound.setVolume(vol);Schema.show={power:false,xlr:true,speakon:true};UI.refresh();Schema.draw();UI.toast(msg+' '+txt)};
  $('menu').onclick=()=>{const v=$('top').classList.toggle('open');$('menu').setAttribute('aria-expanded',v);resize()};
  /* bouton retour d'Android : ferme d'abord ce qui est ouvert */
- window.tribeBack=()=>{if(Menu.visible())return Menu.back();if(Intro.on){Intro.end();return true}if(Drive.back())return true;if(!$('sites').hidden){$('sites').hidden=true;return true}if(!$('schema').hidden){Schema.close();return true}if(Build.placing||Build.cable||Build.selected){cancel();return true}for(const id of['ytfallback','catalog','panel'])if(!$(id).hidden&&(id==='ytfallback'||innerWidth<900)){$(id).hidden=true;UI.refresh();return true}if($('top').classList.contains('open')){$('menu').click();return true}Menu.open();return true};
+ window.tribeBack=()=>{if(Menu.visible())return Menu.back();if(Intro.on){Intro.end();return true}if(!$('officer').hidden){if(!Law.state.pending)$('officer').hidden=true;return true}if(!$('phone').hidden){$('phone').hidden=true;return true}if(Drive.back())return true;if(!$('sites').hidden){$('sites').hidden=true;return true}if(!$('schema').hidden){Schema.close();return true}if(Build.placing||Build.cable||Build.selected){cancel();return true}for(const id of['ytfallback','catalog','panel'])if(!$(id).hidden&&(id==='ytfallback'||innerWidth<900)){$(id).hidden=true;UI.refresh();return true}if($('top').classList.contains('open')){$('menu').click();return true}Menu.open();return true};
  window.tribePause=()=>{Sound.ambient(null);if(!Intro.menu)Intro.end();if(Sound.playing)Sound.pause();save()};$('center').onclick=focusWall;$('turn').onclick=e=>{cam.turn=!cam.turn;if(cam.turn)focusWall();e.target.setAttribute('aria-pressed',cam.turn)};
  $('undo').onclick=()=>{cancel();if(!undo())UI.toast('Rien à annuler.')};
  $('simple').onchange=e=>{S.simple=e.target.checked;S.trips={};if(!S.simple)UI.toast('Mode technique : câbles, groupes et protections actifs.');changed()};
  $('btnCat').onclick=()=>UI.open('catalog');$('btnPanel').onclick=()=>UI.open('panel');
- Drive.bind();
+ Drive.bind();Law.bind();
  $('tosites').onclick=()=>{$('top').classList.remove('open');Env.open()};$('siteclose').onclick=()=>$('sites').hidden=true;
  $('tomenu').onclick=()=>{$('top').classList.remove('open');Menu.open()};
  $('dnext').onclick=()=>DialogueSystem.next();$('dskip').onclick=()=>{StorySystem.state.skipped=true;DialogueSystem.clear();save()};

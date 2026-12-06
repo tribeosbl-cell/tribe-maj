@@ -1,6 +1,6 @@
 {
- "version": 13,
+ "version": 14,
  "app": 1,
- "sha256": "4656d3c0a72155f1ad4e209d94bd122744e16e8904fcc137dc16668dd0093fa6",
- "notes": "Prenez la route en camion : explorez la région, découvrez des spots, inspectez-les. Carte, GPS et carnet de repérage."
+ "sha256": "27cd8f07c2ea248ceb84a0c48e3372371549914e424c1497aba839262ab738f5",
+ "notes": "Risques par lieu, contrôles et saisies fictifs, matériel à récupérer, occasion et entraide, téléphone et difficultés."
 }
