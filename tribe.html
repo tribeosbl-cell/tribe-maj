@@ -192,7 +192,6 @@ body.road.st-volant #pedals,body.road.st-inclinaison #pedals{justify-content:fle
  body.road #mission{top:calc(84px + env(safe-area-inset-top,0px));max-height:22%}
  #cockpit #wheel{display:none}
 }
-@media (orientation:portrait) and (max-width:899px){body.road #dactions{bottom:calc(168px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -1056,7 +1055,7 @@ const Perf={show:false,frames:[],left:0,report:'',acc:0,n:0,
   if(this.left<=0||document.hidden||dt<=0)return;this.frames.push(dt);if((this.left-=dt)<=0)this.finish()},
  finish(){const f=this.frames.slice().sort((a,b)=>b-a),total=f.reduce((a,b)=>a+b,0),worst=f.slice(0,Math.max(1,Math.round(f.length/100))),gl=R.gl,
    dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-  this.report=['TRIBE — mesure de fluidité','Version : 17','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
+  this.report=['TRIBE — mesure de fluidité','Version : 18','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
    'Images par seconde (1 % les plus lentes) : '+(worst.length/worst.reduce((a,b)=>a+b,0)).toFixed(1),
    'Qualité : '+S.quality+' · rendu '+cvs.width+' × '+cvs.height,
    'Objets : '+S.items.length+' · teufeurs : '+people.length+' · fête : '+(S.party?'oui':'non'),'Puce graphique : '+gpu,'Appareil : '+navigator.userAgent].join('\n');
@@ -1356,7 +1355,7 @@ function routeTo(from,to){const a=nearestNode(...from),b=nearestNode(...to),dist
 const newDrive=node=>{const[x,z]=NODES[node],other=ROADS.find(e=>e[0]===node||e[1]===node),n=NODES[other[0]===node?other[1]:other[0]];
  return{x,z,h:Math.atan2(n[0]-x,n[1]-z),fuel:VAN.tank,foot:false,px:x,pz:z,lights:true,cockpit:false}};
 const newAtlas=()=>({found:{garage:{}},seen:[],marker:null,target:null});
-const Drive={scheme:'volant',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,steer:0,blink:0,pitch:0,bob:0,look:0,input:{up:0,down:0,left:0,right:0},hud:0,
+const Drive={scheme:'boutons',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,steer:0,blink:0,pitch:0,bob:0,look:0,input:{up:0,down:0,left:0,right:0},hud:0,
  get active(){return S.env==='route'},
  get state(){return S.drive||(S.drive=newDrive('G'))},
  sanitize(d,a){const num=Number.isFinite;S.drive=null;
@@ -1476,7 +1475,7 @@ const Drive={scheme:'volant',spin:0,ch:0,dt:.016,tilt:0,wheelIn:0,thr:0,v:0,stee
   $('d_fuel').hidden=!station;$('d_rescue').hidden=!empty;$('d_light').setAttribute('aria-pressed',d.lights);$('d_left').setAttribute('aria-pressed',this.blink===-1);$('d_right').setAttribute('aria-pressed',this.blink===1);$('pedals').hidden=d.foot},
  setScheme(k,quiet){if(!SCHEMES.some(s=>s[0]===k))k='boutons';this.scheme=k;for(const[s]of SCHEMES)document.body.classList.toggle('st-'+s,s===k);this.wheelIn=this.tilt=0;
   if(k==='inclinaison'&&!quiet&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});
-  if(!quiet){const pr=AchievementSystem.profile.prefs=AchievementSystem.profile.prefs||Menu.currentPrefs();pr.steer=k;pr.steerChosen=true;AchievementSystem.write();UI.toast('Commande : '+SCHEMES.find(s=>s[0]===k)[1]+(k==='inclinaison'?'. Penche le téléphone pour tourner.':'.'))}},
+  if(!quiet){const pr=AchievementSystem.profile.prefs=AchievementSystem.profile.prefs||Menu.currentPrefs();pr.steer=k;AchievementSystem.write();UI.toast('Commande : '+SCHEMES.find(s=>s[0]===k)[1]+(k==='inclinaison'?'. Penche le téléphone pour tourner.':'.'))}},
  radio(){const n=Music.radio(1);UI.toast('Autoradio : '+n)},
  toggle(what){const d=this.state;if(what==='lights')d.lights=!d.lights;if(what==='view'){d.cockpit=!d.cockpit;this.look=0}if(what==='left')this.blink=this.blink===-1?0:-1;if(what==='right')this.blink=this.blink===1?0:1;this.shown='';this.draw()},
  enterNear(){const id=this.nearSpot();if(id)this.arrive(id)},
@@ -2243,13 +2242,13 @@ const Menu={screen:'main',armed:false,
     ...mixControls(),el('label',{},'Commande de conduite',el('select',{id:'msteer',onchange:e=>Drive.setScheme(e.target.value)},...SCHEMES.map(([k,n])=>el('option',{value:k,selected:Drive.scheme===k},n)))),
     check('mstrobe','Activer les stroboscopes (à éviter en cas de photosensibilité)',pf.strobe,v=>this.set('strobe',v)),check('mmagnet','Aimant de placement',pf.magnet,v=>this.set('magnet',v)),check('mfps','Afficher les images par seconde',Perf.show,v=>Perf.show=v),
     btn('Revoir l’introduction animée',()=>{this.hide();Intro.start()})]}
-  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 17')];
+  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 18')];
   if(screen!=='main')kids.push(btn('← Retour',()=>this.show('main'),'',{id:'m_back'}));
   body.replaceChildren(...kids.filter(Boolean))},
  /* préférences du joueur, communes aux deux modes */
  currentPrefs(){return AchievementSystem.profile.prefs||{quality:S.quality,strobe:S.strobe,magnet:S.magnet,volume:Sound.volume,mix:{...Sound.mix}}},
  set(key,value){AchievementSystem.profile.prefs={...this.currentPrefs(),[key]:value};if(key!=='volume')S[key]=value;AchievementSystem.write()},
- prefs(){AchievementSystem.profile.prefs={quality:S.quality,strobe:S.strobe,magnet:S.magnet,volume:Sound.volume,mix:{...Sound.mix},steer:Drive.scheme,steerChosen:(AchievementSystem.profile.prefs||{}).steerChosen};AchievementSystem.write()},
+ prefs(){AchievementSystem.profile.prefs={quality:S.quality,strobe:S.strobe,magnet:S.magnet,volume:Sound.volume,mix:{...Sound.mix},steer:Drive.scheme};AchievementSystem.write()},
  /* texte d'ouverture ; keep : rejouer sans perdre l'expérience */
  prologue(keep){this.screen='prologue';const go=skip=>{Sound.init();Game.enter('histoire',{fresh:true,keep});StorySystem.state.skipped=skip;if(skip)DialogueSystem.clear();save()};
   if(!keep)StorySystem.state=StorySystem.sanitize(null);
@@ -2323,7 +2322,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     Perf.report&&el('textarea',{id:'perfbox',rows:8,readonly:true,'aria-label':'Rapport de fluidité'},Perf.report),Perf.report&&row(btn('Copier le rapport',()=>{$('perfbox').select();navigator.clipboard?.writeText(Perf.report).then(()=>this.toast('Rapport copié.'),()=>this.toast('Copie refusée : sélectionnez le texte.'))},'grow')),
     !story&&h('Mes murs'),!story&&row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...(story?[]:Object.keys(S.walls)).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 17'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 18'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
     row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{const d=SaveSystem.read(SaveSystem.key());if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{const d=JSON.parse(area.value);if((d.mode||'libre')!==S.mode){this.toast('Ce code vient de l’autre mode de jeu.');return}ok=loadData(d)}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     !story&&h('Scène'),!story&&row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
@@ -2436,7 +2435,7 @@ function boot(restored){
  if(innerWidth<900){$('panel').hidden=true;$('catalog').hidden=true}
  /* première partie : terrain vide, tout est à construire */
  if(!(data&&loadData(data))){S.items=[];S.links=[]}
- AchievementSystem.load();const prefs=AchievementSystem.profile.prefs;if(prefs){if(prefs.quality)S.quality=prefs.quality;if(prefs.mix)for(const k of Object.keys(MixDefault))if(Number.isFinite(prefs.mix[k]))Sound.mix[k]=clamp(prefs.mix[k],0,1);if(prefs.steer&&prefs.steerChosen)Drive.scheme=prefs.steer;S.strobe=!!prefs.strobe;S.magnet=prefs.magnet!==false;if(Number.isFinite(prefs.volume))Sound.volume=prefs.volume}
+ AchievementSystem.load();const prefs=AchievementSystem.profile.prefs;if(prefs){if(prefs.quality)S.quality=prefs.quality;if(prefs.mix)for(const k of Object.keys(MixDefault))if(Number.isFinite(prefs.mix[k]))Sound.mix[k]=clamp(prefs.mix[k],0,1);if(prefs.steer)Drive.scheme=prefs.steer;S.strobe=!!prefs.strobe;S.magnet=prefs.magnet!==false;if(Number.isFinite(prefs.volume))Sound.volume=prefs.volume}
  applyQuality();focusWall();watchContext();if(SaveSystem.damaged)UI.toast('Sauvegarde illisible : une copie de secours a été gardée.');if(innerWidth<900)cam.dist=22;evaluate(0);
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
  for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{UI.tab=b.dataset.tab;UI.panel()};
