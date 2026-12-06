@@ -639,11 +639,20 @@ function tribeLivery(g,w,h,z0,zc,z1){
   /* éclaboussures et traits de peinture */
   for(let i=0;i<7;i++){const zz=z0+.5+(i*53%100)/100*(zc-z0-1),yy=.55+(i*37%30)/100;sideStroke(g,x+s*.003,[zz,yy],[zz+.18*((i%2)?1:-1),yy+.1],.045,i%3?LIV_ACID:'#6fb800')}
   g.ball(x+s*.01,1.52,zc-.35,.045,LIV_ACID,0,.4,5,3)}
+ /* pare-buffle avec treuil et deux phares longue portée */
+ {const bz=z1+.22,st='#2b2e30';for(const s of[-1,1]){g.box(s*(w/2-.12),.32,bz,.06,.72,.06,st);g.box(s*.25,.32,bz,.05,.6,.05,st);g.box(s*(w/2-.12),.32,z1+.08,.06,.06,.18,st)}
+  g.box(0,.98,bz,w-.2,.06,.06,st).box(0,.34,bz,w-.2,.06,.06,st).box(0,.62,bz,w-.2,.05,.05,st);
+  g.box(0,.5,z1+.17,.46,.16,.14,'#3b3e40').cyl(0,.5,z1+.25,.07,.07,.1,'#7d8387',8,'z').box(0,.3,z1+.26,.05,.18,.04,'#a6ff00').box(0,.2,z1+.26,.1,.05,.05,'#c4742a');
+  for(const s of[-1,1]){g.cyl(s*.62,.78,bz+.02,.075,.075,.05,'#16181a',10,'z');g.cyl(s*.62,.78,bz+.07,.056,.056,.012,'#ffd23a',10,'z',.7)}}
  /* galerie de toit, rampe lumineuse et caisse orange */
  const ry=h+.02,zl=z0+.55,zr=zc+.35,rw=w*.78;
  for(const s of[-1,1]){g.box(s*rw/2,ry,(zl+zr)/2,.05,.05,zr-zl,'#2b2e30');for(const z of[zl,(zl+zr)/2,zr])g.box(s*rw/2,h-.01,z,.05,.1,.05,'#2b2e30')}
  for(const z of[zl,zr])g.box(0,ry,z,rw,.05,.05,'#2b2e30');
  g.box(0,ry+.03,zr-.1,rw*.96,.09,.16,'#16181a');g.box(0,ry+.05,zr-.03,rw*.9,.05,.04,'#ffd9a0',.7);
+ /* bagages sur la galerie : valises à carreaux vert et bleu nuit, rouleau de bâche */
+ g.box(-.3,ry+.05,(zl+zr)/2+.25,.56,.3,.8,'#2f5a32').box(-.3,ry+.2,(zl+zr)/2+.25,.5,.04,.74,'#1f3d22').box(.32,ry+.05,(zl+zr)/2+.3,.5,.26,.7,'#1c2a44').box(0,ry+.31,(zl+zr)/2+.05,.9,.07,.07,'#7a6a48');
+ /* quatre phares ronds de toit */
+ for(let i=0;i<4;i++){const x=-.48+i*.32;g.cyl(x,ry+.07,zr+.09,.085,.085,.05,'#16181a',10,'z');g.cyl(x,ry+.07,zr+.14,.062,.062,.012,'#ffd23a',10,'z',.7)}
  g.box(0,ry+.05,zl+.7,rw*.86,.38,1.0,'#c4742a');g.box(0,ry+.06,zl+.2,rw*.86,.3,.35,'#2b2e30');
  for(let i=0;i<4;i++)g.box(-.5+i*.34,ry+.2,zl+1.205,.2,.12,.01,i%2?LIV_ACID:'#1f3d0a');
  g.box(0,ry+.05,(zl+zr)/2+.1,.5,.05,.7,'#2b2e30');
@@ -1106,7 +1115,7 @@ const Perf={show:false,frames:[],left:0,report:'',acc:0,n:0,
   if(this.left<=0||document.hidden||dt<=0)return;this.frames.push(dt);if((this.left-=dt)<=0)this.finish()},
  finish(){const f=this.frames.slice().sort((a,b)=>b-a),total=f.reduce((a,b)=>a+b,0),worst=f.slice(0,Math.max(1,Math.round(f.length/100))),gl=R.gl,
    dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-  this.report=['TRIBE — mesure de fluidité','Version : 26','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
+  this.report=['TRIBE — mesure de fluidité','Version : 27','Images par seconde (moyenne) : '+(f.length/total).toFixed(1),
    'Images par seconde (1 % les plus lentes) : '+(worst.length/worst.reduce((a,b)=>a+b,0)).toFixed(1),
    'Qualité : '+S.quality+' · rendu '+cvs.width+' × '+cvs.height,
    'Objets : '+S.items.length+' · teufeurs : '+people.length+' · fête : '+(S.party?'oui':'non'),'Puce graphique : '+gpu,'Appareil : '+navigator.userAgent].join('\n');
@@ -2634,7 +2643,7 @@ const Menu={screen:'main',armed:false,
     ...mixControls(),el('label',{},'Commande de conduite',el('select',{id:'msteer',onchange:e=>Drive.setScheme(e.target.value)},...SCHEMES.map(([k,n])=>el('option',{value:k,selected:Drive.scheme===k},n)))),
     check('mstrobe','Activer les stroboscopes (à éviter en cas de photosensibilité)',pf.strobe,v=>this.set('strobe',v)),check('mmagnet','Aimant de placement',pf.magnet,v=>this.set('magnet',v)),check('mfps','Afficher les images par seconde',Perf.show,v=>Perf.show=v),
     btn('Revoir l’introduction animée',()=>{this.hide();Intro.start()})]}
-  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 26')];
+  if(screen==='credits')kids=[p('TRIBE — Free Party Simulator'),p('Porteur du projet : Benjamin Flinois'),p('Développement assisté par Claude (Anthropic).'),p('Code et modèles 3D originaux. Musiques de démonstration synthétisées par le jeu.'),p('Polices : Chakra Petch et Rubik Mono One (licence SIL OFL).'),p('Inspiration : Pose ton son. Aucun code ni ressource repris.'),p('Version 27')];
   if(screen!=='main')kids.push(btn('← Retour',()=>this.show('main'),'',{id:'m_back'}));
   body.replaceChildren(...kids.filter(Boolean))},
  /* préférences du joueur, communes aux deux modes */
@@ -2714,7 +2723,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     Perf.report&&el('textarea',{id:'perfbox',rows:8,readonly:true,'aria-label':'Rapport de fluidité'},Perf.report),Perf.report&&row(btn('Copier le rapport',()=>{$('perfbox').select();navigator.clipboard?.writeText(Perf.report).then(()=>this.toast('Rapport copié.'),()=>this.toast('Copie refusée : sélectionnez le texte.'))},'grow')),
     !story&&h('Mes murs'),!story&&row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...(story?[]:Object.keys(S.walls)).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 26'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 27'),h('Sauvegarde'),...[1,2,3].map(n=>{const info=SaveSystem.describe(SaveSystem.slotKey(n));return row(el('span',{class:'grow'},'Emplacement '+n+' : '+(info||'vide')),btn('Enregistrer',e=>{if(info&&!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Écraser ?';return}this.toast(SaveSystem.slotSave(n)?'Emplacement '+n+' enregistré.':'Stockage local indisponible.');this.panel()}),info&&btn('Charger',()=>{cancel();if(SaveSystem.slotLoad(n)){applyQuality();focusWall();this.toast('Emplacement '+n+' chargé. « Annuler » revient en arrière.')}}))}),
     row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{const d=SaveSystem.read(SaveSystem.key());if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{const d=JSON.parse(area.value);if((d.mode||'libre')!==S.mode){this.toast('Ce code vient de l’autre mode de jeu.');return}ok=loadData(d)}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     !story&&h('Scène'),!story&&row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
