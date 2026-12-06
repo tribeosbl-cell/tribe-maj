@@ -1,6 +1,6 @@
 {
- "version": 15,
+ "version": 16,
  "app": 1,
- "sha256": "91a3ef5a6434268cfaa5824bb63ee8c8bf88371005db750d8bf72ac2767d03eb",
- "notes": "Interface plus fine, roues et moteur, 4 commandes de conduite, autoradio, musiques d'ambiance, volumes séparés, 4 qualités, garage aménagé."
+ "sha256": "cd853e2f2398ee3baa533f264ebf2122806f81d605b6068e625932a7237bb1ca",
+ "notes": "Version 16 : correctif d'affichage en portrait sur la route (bandeau de vitesse qui recouvrait le menu)."
 }
