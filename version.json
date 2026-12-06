@@ -1,6 +1,6 @@
 {
- "version": 20,
+ "version": 21,
  "app": 1,
- "sha256": "90b84ce55e7e01dcb348a7e5e01dd8cff642a5b416564ec4f3103392f3f26358",
- "notes": "Version 20 : introduction filmée au lancement (cinématique de 2 min 26 s, musique, voix et sous-titres français, passer/pause), roues corrigées"
+ "sha256": "a21182700d3f068a2da074da982f49474b4053491d52bf4beddba0d4afcbbc8d",
+ "notes": "Version 21 : introduction filmée corrigée (plus de formes flottantes dans le ciel, plus de second fourgon)"
 }
