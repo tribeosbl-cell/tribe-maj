@@ -71,6 +71,14 @@ input[type=text]{background:#070807;border:1px solid var(--steel);padding:6px 8p
 #joy{position:fixed;left:18px;bottom:110px;width:108px;height:108px;border-radius:50%;border:2px solid var(--steel);background:rgba(10,12,10,.45);touch-action:none;display:none;place-items:center}
 #joy div{width:44px;height:44px;border-radius:50%;background:var(--acid);opacity:.75}
 @media (pointer:coarse){#joy{display:grid}}
+#intro{position:fixed;inset:0;z-index:9}
+#intro .band{position:absolute;left:0;right:0;height:9%;background:#000}#intro .haut{top:0}#intro .bas{bottom:0}
+#introfade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#introtext{position:absolute;left:16px;right:16px;bottom:15%;text-align:center;color:#fff;font:clamp(17px,4.5vw,30px)/1.3 var(--display);text-shadow:0 2px 12px #000,0 0 3px #000}
+#introtitle{position:absolute;left:0;right:0;top:20%;display:flex;flex-direction:column;align-items:center;gap:8px;text-shadow:0 0 22px #000,0 0 4px #000}
+#introtitle b{font:clamp(52px,15vw,120px)/1 var(--display);color:var(--acid)}#introtitle span{font:600 clamp(12px,3.4vw,20px) var(--body);letter-spacing:.34em;text-transform:uppercase}
+#introskip{position:absolute;right:14px;top:calc(11% + env(safe-area-inset-top,0px))}
+body.cine #usebtn,body.cine #toast,body.cine #cross,body.cine #joy{display:none!important}
 #welcome{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(4,5,4,.55);z-index:8}
 #welcome>div{max-width:440px;padding:26px 28px;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto}
 #welcome h2{margin:0;font:34px/1 var(--display);color:var(--acid)}#welcome p{font-size:14px;color:var(--fg)}#welcome button{font:14px var(--display);padding:12px}
@@ -117,6 +125,11 @@ input[type=text]{background:#070807;border:1px solid var(--steel);padding:6px 8p
 <div id="toast" role="status" hidden></div>
 <div id="ytbox" class="plate" hidden><div id="ytframe"><div id="ytplayer"></div></div><button id="ytclose">Fermer la vidéo</button></div>
 <div id="ytfallback" class="plate" hidden><p></p><a target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a><button id="ytfclose">Fermer</button></div>
+<div id="intro" hidden>
+ <div class="band haut"></div><div class="band bas"></div><div id="introfade"></div>
+ <div id="introtitle" hidden><b>TRIBE</b><span>Free Party Simulator</span></div>
+ <p id="introtext"></p><button id="introskip">Passer ⏭</button>
+</div>
 <div id="welcome"><div class="plate">
  <h2>TRIBE</h2>
  <p>Le terrain est vide : à vous de monter votre teuf. Argent et matériel illimités.</p>
@@ -611,7 +624,7 @@ function defaultScene(){S.items=[];S.links=[];S.nextId=1;S.gens={};S.trips={};S.
 let saveTimer=0;
 const saveData=()=>({v:1,items:S.items,links:S.links,simple:S.simple,hour:S.hour,gens:S.gens,nextId:S.nextId,strobe:S.strobe,quality:S.quality,magnet:S.magnet,walls:S.walls,volume:Sound.volume,
  lists:Object.fromEntries(Object.entries(Sound.lists).filter(([n])=>n!=='Démos').map(([n,l])=>[n,l.filter(t=>t.kind!=='file')]))});
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()));return true}catch(e){return false}}
+function save(){if(Intro.on)return false;try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()));return true}catch(e){return false}}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,600)}
 function loadData(d){
  if(!d||d.v!==1||!Array.isArray(d.items))return false;
@@ -843,6 +856,43 @@ function frame(dt){simTime+=dt;const t=simTime;
  if((hudTick+=dt)>.25){hudTick=0;UI.live(d)}
 }
 
+/* TRIBE : introduction filmée en direct sur un site de démonstration, sans toucher à la construction. */
+const Intro={on:false,t0:0,keep:null,
+ /* durée, texte, caméra de départ et d'arrivée : [cible x,y,z, azimut, hauteur, distance] */
+ shots:[
+  [4,'Une clairière, quelque part dans la nuit',[0,2,0,-1.1,.75,70],[0,2,-2,-.55,.5,40]],
+  [3.5,'Monte ton mur',[-5,1.2,-4,-.95,.1,10],[3,1.4,-4,-.2,.14,9]],
+  [3.5,'Branche le groupe, envoie le son',[2,1.3,-4,.75,.2,12],[-1,1.3,-4,.15,.25,11]],
+  [3.5,'La tribu arrive',[0,1.2,5,2.2,.5,17],[0,1.5,1,2.9,.28,13]],
+  [4,'',[0,1.8,-3,.5,.16,15],[0,2.2,-3,0,.3,27]]],
+ start(){if(this.on)return;
+  cancel();clearTimeout(saveTimer);save();
+  this.keep={items:S.items,links:S.links,gens:S.gens,trips:S.trips,undo:S.undo,nextId:S.nextId,simple:S.simple,strobe:S.strobe,hour:S.hour,goal:S.hourGoal,party:S.party,
+   cam:{...cam,target:cam.target.slice(),pos:cam.pos.slice()},list:Sound.list,index:Sound.index,playing:Sound.playing};
+  this.on=true; /* à partir d'ici, save() n'écrit plus rien */
+  if(document.pointerLockElement)document.exitPointerLock();
+  S.simple=true;S.strobe=false;defaultScene();S.party=true;S.hour=23;delete S.hourGoal;cam.mode='orbit';cam.turn=false;
+  Sound.stopMedia();Sound.playing=false;Sound.list='Démos';Sound.index=0;Sound.play();
+  evaluate(0);people.length=0;particles.length=0;guests.length=0;
+  const w=wallInfo();for(let i=0;i<180;i++){crowd(.05,i*.05,w);for(const m of Object.values(part))m.list.length=0}
+  this.t0=performance.now();document.body.classList.add('cine');$('intro').hidden=false;this.update()},
+ update(){if(!this.on)return;let t=(performance.now()-this.t0)/1000,i=0;
+  while(i<this.shots.length&&t>=this.shots[i][0])t-=this.shots[i++][0];
+  if(i===this.shots.length){this.end();return}
+  const[dur,text,a,b]=this.shots[i],u=t/dur,k=u*u*(3-2*u),m=a.map((v,j)=>v+(b[j]-v)*k);
+  cam.target=[m[0],m[1],m[2]];cam.yaw=m[3];cam.pitch=m[4];cam.dist=m[5]*(cvs.width<cvs.height?1.25:1);
+  const last=i===this.shots.length-1,line=$('introtext');
+  if(line.textContent!==text)line.textContent=text;line.style.opacity=Math.min(1,t*2.5,(dur-t)*2.5);
+  $('introtitle').hidden=!last;$('introfade').style.opacity=Math.max(i===0?1-t:0,last?(t-dur+1):0)},
+ end(){if(!this.on)return;const k=this.keep;
+  Sound.stopMedia();Sound.playing=false;Sound.list=Sound.lists[k.list]?k.list:'Démos';Sound.index=k.index;
+  Object.assign(S,{items:k.items,links:k.links,gens:k.gens,trips:k.trips,undo:k.undo,nextId:k.nextId,simple:k.simple,strobe:k.strobe,hour:k.hour,hourGoal:k.goal,party:k.party});
+  if(k.goal===undefined)delete S.hourGoal;
+  Object.assign(cam,k.cam);people.length=0;particles.length=0;guests.length=0;
+  this.on=false;this.keep=null;$('intro').hidden=true;document.body.classList.remove('cine');
+  evaluate(0);if(k.playing)Sound.play();UI.refresh()}
+};
+
 /* TRIBE : interface, commandes (clavier, souris, tactile, manette) et démarrage. */
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith('on'))e[k]=v;else if(k==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}e.append(...kids.filter(k=>k!=null&&k!==false));return e};
 const UI={cat:'son',tab:'dj',toastTimer:0,
@@ -901,7 +951,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     el('label',{class:'check'},el('input',{type:'checkbox',id:'magnet',checked:S.magnet,onchange:e=>{S.magnet=e.target.checked;scheduleSave()}}),'Aimant (coller aux voisins)'),
     h('Mes murs'),row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...Object.keys(S.walls).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    p('Version du jeu : 5'),h('Sauvegarde'),row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 6'),h('Sauvegarde'),row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{ok=loadData(JSON.parse(area.value))}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     h('Scène'),row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
     h('Commandes'),el('dl',{},...[['Clavier','ZQSD / flèches : bouger · Espace / C : monter, descendre · Maj : vite · R : tourner · F : retourner · A / E : tourner la vue (à pied, E : utiliser) · Maj + glisser : décaler · G : déplacer · V : dupliquer · Suppr : supprimer · Ctrl+Z : annuler · 1 2 3 : caméras · P : fête · Échap : terminer'],['Souris','Glisser : tourner · clic droit glissé : décaler · molette : zoom · clic : poser ou choisir · double-clic à pied : capturer la souris'],['Tactile','Manche : avancer · un doigt : tourner · deux doigts : zoom · toucher : poser ou choisir'],['Manette','Sticks : bouger, regarder · A : poser, choisir · B : terminer · X : supprimer · Y : dupliquer · LB/RB : tourner · LT/RT : descendre, monter · croix : catalogue · Vue : caméra · Menu : fête · L3 : déplacer']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])))}
@@ -943,7 +993,8 @@ function resize(){document.documentElement.style.setProperty('--head',($('top').
 /* ---------- commandes ---------- */
 const keys=new Set(),joy={x:0,y:0},pointers=new Map();let mouse=null,pad=null,padPrev=[],padIndex=0;
 function bindInput(){
- addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;
+ addEventListener('keydown',e=>{if(Intro.on){if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();Intro.end()}return}
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();cancel();if(!undo())UI.toast('Rien à annuler.');return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){if(e.target.tagName==='BUTTON'&&e.code==='Space')return;e.preventDefault()}
@@ -973,6 +1024,7 @@ function pollPad(dt){let g=null;try{g=[...(navigator.getGamepads?.()||[])].find(
  const lx=dz(g.axes[0]),ly=dz(g.axes[1]),rx=dz(g.axes[2]),ry=dz(g.axes[3]);
  if(lx||ly||rx||ry||b.some(Boolean)){pad=g;$('welcome').hidden=true}
  if(!pad)return;
+ if(Intro.on){if(b.some((v,i)=>v&&!padPrev[i]))Intro.end();padPrev=b;return}
  move(lx,-ly,(g.buttons[7]?.value||0)-(g.buttons[6]?.value||0),dt,false);look(-rx*dt*420*(cam.mode==='orbit'?1:-1),ry*dt*380);
  const r=cvs.getBoundingClientRect();
  if(hit(0))act(r.left+r.width/2,r.top+r.height/2);if(hit(1)){cancel();$('catalog').hidden=true;$('panel').hidden=true;UI.refresh()}
@@ -999,29 +1051,30 @@ function boot(restored){
  for(const[id,vol,txt]of[['wsafe',.6,'Volume réglé à 60 %.'],['wmax',1,'Volume à 100 % : les protections peuvent sauter.']])$(id).onclick=()=>{const msg=autoWire();startup();Sound.setVolume(vol);Schema.show={power:false,xlr:true,speakon:true};UI.refresh();Schema.draw();UI.toast(msg+' '+txt)};
  $('menu').onclick=()=>{const v=$('top').classList.toggle('open');$('menu').setAttribute('aria-expanded',v);resize()};
  /* bouton retour d'Android : ferme d'abord ce qui est ouvert */
- window.tribeBack=()=>{if(!$('schema').hidden){Schema.close();return true}if(Build.placing||Build.cable||Build.selected){cancel();return true}for(const id of['ytfallback','catalog','panel'])if(!$(id).hidden&&(id==='ytfallback'||innerWidth<900)){$(id).hidden=true;UI.refresh();return true}if($('top').classList.contains('open')){$('menu').click();return true}return false};
- window.tribePause=()=>{if(Sound.playing)Sound.pause();save()};$('center').onclick=focusWall;$('turn').onclick=e=>{cam.turn=!cam.turn;if(cam.turn)focusWall();e.target.setAttribute('aria-pressed',cam.turn)};
+ window.tribeBack=()=>{if(Intro.on){Intro.end();return true}if(!$('schema').hidden){Schema.close();return true}if(Build.placing||Build.cable||Build.selected){cancel();return true}for(const id of['ytfallback','catalog','panel'])if(!$(id).hidden&&(id==='ytfallback'||innerWidth<900)){$(id).hidden=true;UI.refresh();return true}if($('top').classList.contains('open')){$('menu').click();return true}return false};
+ window.tribePause=()=>{Intro.end();if(Sound.playing)Sound.pause();save()};$('center').onclick=focusWall;$('turn').onclick=e=>{cam.turn=!cam.turn;if(cam.turn)focusWall();e.target.setAttribute('aria-pressed',cam.turn)};
  $('undo').onclick=()=>{cancel();if(!undo())UI.toast('Rien à annuler.')};
  $('simple').onchange=e=>{S.simple=e.target.checked;S.trips={};if(!S.simple)UI.toast('Mode technique : câbles, groupes et protections actifs.');changed()};
  $('btnCat').onclick=()=>UI.open('catalog');$('btnPanel').onclick=()=>UI.open('panel');
- $('enter').onclick=()=>{$('welcome').hidden=true;Sound.init()};
+ $('enter').onclick=()=>{$('welcome').hidden=true;Sound.init();Intro.start()};
+ $('introskip').onclick=()=>Intro.end();
  $('ytclose').onclick=()=>{Sound.pause();Sound.stopYT()};$('ytfclose').onclick=()=>$('ytfallback').hidden=true;
  $('wallbtn').onclick=()=>{const n=clamp(parseInt($('wallcols').value)||6,1,16);const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:V.add(view.eye,V.mul(d,10));
   const rot=Math.atan2(-d[0],-d[2]);let x=o[0],z=o[2];const clear=()=>!S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<n*.32+1);for(let k=0;k<30&&!clear();k++){x-=d[0]*1.5;z-=d[2]*1.5}
   snapshot();buildWall(n,x,z,rot);changed();if(!S.simple)UI.toast(autoWire());else UI.toast('Mur de '+n+' colonnes monté.')};
- addEventListener('resize',resize);addEventListener('pagehide',save);bindInput();UI.refresh();
- window.claude?.hot?.snapshot?.(()=>saveData());
+ addEventListener('resize',resize);addEventListener('pagehide',()=>{Intro.end();save()});bindInput();UI.refresh();
+ window.claude?.hot?.snapshot?.(()=>{Intro.end();return saveData()});
  let last=performance.now();
  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
   if(cvs.width!==Math.round(cvs.clientWidth*Math.min(devicePixelRatio||1,S.quality==='haute'?1.5:1)))resize();
   const k=c=>keys.has(c)?1:0;
-  move(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft')+joy.x,k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-joy.y,k('Space')-k('KeyC'),dt,keys.has('ShiftLeft')||keys.has('ShiftRight'));
+  if(!Intro.on)move(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft')+joy.x,k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown')-joy.y,k('Space')-k('KeyC'),dt,keys.has('ShiftLeft')||keys.has('ShiftRight'));
   pollPad(dt);
   if(cam.mode==='orbit'&&$('schema').hidden)cam.yaw+=(k('KeyE')-k('KeyQ'))*dt*1.4;
   const u=usable(),ub=$('usebtn');ub.hidden=!u||!!Build.placing||!!Build.selected;if(u)ub.textContent='Utiliser : '+USE[CAT[u.type].role];
   const centered=!!pad||document.pointerLockElement===cvs;$('cross').hidden=!centered;
   if(Build.placing){const r=cvs.getBoundingClientRect();if(centered||!mouse)aim(r.left+r.width/2,r.top+r.height/2);else aim(...mouse)}
-  frame(dt);UI.vu();requestAnimationFrame(loop)};
+  Intro.update();frame(dt);UI.vu();requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(()=>boot(window.claude.hot.data)):boot();
