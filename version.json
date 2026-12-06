@@ -1,6 +1,6 @@
 {
- "version": 7,
+ "version": 8,
  "app": 1,
- "sha256": "a2f6d0827486cf187fceeec04be59f5ab7916bf2a7d4cb2f78e69891959422e4",
- "notes": "Graphismes plus réalistes : lumière, sol, ciel, arbres, ombres et teufeurs articulés."
+ "sha256": "aa688b1ef0415edd1e5957b01f57c4e6a6d47c22d24cfe04af07c51312f6e2b1",
+ "notes": "Pose des enceintes au doigt : bouton Poser ici, toucher plus tolérant, aperçu bien visible."
 }

@@ -215,7 +215,7 @@ void main(){vec4 w=m*vec4(p,1.);
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vW,vN,vC,vO,vON;in float vE;in vec4 vL;out vec4 o;
-uniform vec3 uSun,uSunCol,uAmb,uFog,uTop,uDisc,uEye;uniform float uFogD,uAlpha,uShadow,uExp;uniform sampler2DShadow uMap;uniform sampler2D uNoise;
+uniform vec3 uSun,uSunCol,uAmb,uFog,uTop,uDisc,uEye;uniform float uFogD,uAlpha,uShadow,uExp;uniform vec3 uGhost;uniform sampler2DShadow uMap;uniform sampler2D uNoise;
 uniform vec4 uPL[8];uniform vec3 uPC[8];
 `+TONE+`
 vec4 T(vec2 u){return texture(uNoise,u);}
@@ -272,7 +272,8 @@ void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
  f=max(f,(1.-exp(-max(dist-18.,0.)*uFogD*2.))*clamp(1.-vW.y/7.,0.,1.)*.32);
  vec3 fogc=uFog+uDisc*pow(max(dot(-V,uSun),0.),10.)*.22;
  col=mix(col,fogc,f);
- o=vec4(tone(col*uExp),uAlpha);}`;
+ o=vec4(tone(col*uExp),uAlpha);
+ if(uAlpha<.99)o=vec4(mix(o.rgb,uGhost,.62),.8);}`;
 const SVS=`#version 300 es
 layout(location=0) in vec3 p;layout(location=4) in mat4 m;uniform mat4 uLVP;void main(){gl_Position=uLVP*m*vec4(p,1.);}`;
 const SFS=`#version 300 es
@@ -376,7 +377,7 @@ class Renderer{
   const stream=(arr)=>{gl.bindVertexArray(this.fxVao);gl.bindBuffer(gl.ARRAY_BUFFER,this.fxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,arr.length/9)};
   gl.uniform1f(x('uKind'),0);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-6);
   if(this.groundN){gl.bindVertexArray(this.groundVao);gl.drawArrays(gl.TRIANGLES,0,this.groundN)}if(s.blobs.length)stream(s.blobs);gl.disable(gl.POLYGON_OFFSET_FILL);
-  if(s.ghosts.length){gl.useProgram(this.main.p);gl.depthMask(false);gl.uniform1f(u('uAlpha'),.55);for(const m of s.ghosts)draw(m);gl.useProgram(this.fx.p)}
+  if(s.ghosts.length){gl.useProgram(this.main.p);gl.depthMask(false);gl.uniform1f(u('uAlpha'),.55);gl.uniform3fv(u('uGhost'),s.ghostColor||[.65,1,0]);for(const m of s.ghosts)draw(m);gl.useProgram(this.fx.p)}
   for(const[arr,dst,kind]of[[s.smoke,gl.ONE_MINUS_SRC_ALPHA,-1],[s.glow,gl.ONE,1]]){if(!arr.length)continue;gl.blendFunc(gl.SRC_ALPHA,dst);gl.uniform1f(x('uKind'),kind);stream(arr)}
   gl.depthMask(true);gl.bindVertexArray(null);
   for(const m of s.meshes)if(!m.fixed)m.list.length=0;for(const g of s.ghosts)g.list.length=0;
@@ -818,11 +819,14 @@ function aim(px,py){if(!Build.placing){Build.ghost=null;return}
    if(Math.abs(z-o.z)<.3&&Math.abs(Math.abs(x-o.x)-(ox+hx))<.25){x=o.x+Math.sign(x-o.x)*(ox+hx+.01);z=o.z;break}}
   y=supportY(type,x,z,rot,ig)}
  Build.ghost={type,x,y,z,rot,color:Build.color,deco:Build.deco,ok:stable(type,x,y,z,ig)}}
-function startPlacing(type){Build.placing=type;Build.selected=null;Build.moving=null;Build.cable=false;Build.color=null;Build.deco=0;Build.ghost=null;UI.refresh()}
+function startPlacing(type){
+ /* terrain nu sur petit écran : on regarde davantage le sol */
+ if(!S.items.length&&cam.mode==='orbit'&&innerWidth<900){cam.pitch=Math.max(cam.pitch,.5);cam.dist=Math.min(cam.dist,14)}
+ Build.placing=type;Build.selected=null;Build.moving=null;Build.cable=false;Build.color=null;Build.deco=0;Build.ghost=null;UI.refresh()}
 function cancel(){Build.placing=null;Build.moving=null;Build.ghost=null;Build.selected=null;Build.from=null;Build.cable=false;UI.refresh()}
 /* clic, toucher ou bouton A */
 function act(px,py){
- if(Build.placing){aim(px,py);const g=Build.ghost;if(!g)return;if(!g.ok){UI.toast('Instable : ce caisson basculerait.');return}snapshot();
+ if(Build.placing){aim(px,py);const g=Build.ghost;if(!g){UI.toast('Visez le sol, pas le ciel.');return}if(!g.ok){UI.toast('Instable : ce caisson basculerait.');return}snapshot();
   if(Build.moving){const it=Build.moving;Object.assign(it,{x:g.x,z:g.z,rot:g.rot,y:g.y});Build.moving=null;Build.placing=null;Build.ghost=null;settle();Build.selected=it}
   else addItem(g.type,g.x,g.z,g.rot,{y:g.y,color:g.color||undefined,deco:g.deco||undefined});
   changed();return}
@@ -1006,7 +1010,7 @@ function frame(dt){simTime+=dt;const t=simTime;
  if(S.party&&E.active.length)lights.push({p:[w.x+w.fx*7,6,w.z+w.fz*7],r:22,c:[1.15,.9,.7],pri:1});
  lights.sort((x,y)=>x.pri-y.pri);
  for(const l of lights)l.c=V.mul(l.c,.25+.75*a.night);
- R.render({...a,meshes:[...meshes],ghosts,lights,vp:view.vp,eye:view.eye,target:cam.mode==='orbit'?cam.target:view.eye,smoke:fx.smoke,glow:fx.glow,blobs:fx.blob,time:t});
+ R.render({...a,meshes:[...meshes],ghosts,lights,vp:view.vp,eye:view.eye,target:cam.mode==='orbit'?cam.target:view.eye,smoke:fx.smoke,glow:fx.glow,blobs:fx.blob,time:t,ghostColor:Build.ghost&&!Build.ghost.ok?[1,.25,.1]:[.65,1,0]});
  if((hudTick+=dt)>.25){hudTick=0;UI.live(d)}
 }
 
@@ -1063,8 +1067,11 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
  context(){const bar=$('ctx'),it=Build.selected,btn=(t,f,c)=>el('button',{onclick:f,class:c||''},t);bar.replaceChildren();
   const swatch=(value,set)=>el('input',{type:'color',value,'aria-label':'Couleur',onchange:e=>set(e.target.value)});
   const decoSel=(value,set)=>el('select',{'aria-label':'Décoration',onchange:e=>set(+e.target.value)},...['Sans déco','Bandes fluo','Tribal','Taches acides'].map((n,i)=>el('option',{value:i,selected:(value||0)===i},n)));
-  if(Build.placing){const d=CAT[Build.placing];bar.append(el('b',{},(Build.moving?'Déplacement : ':'Placement : ')+d.name),btn('⟲ 15°',()=>rotate(Math.PI/12)),btn('⟳ 90°',()=>rotate(-Math.PI/2)));
-   if(d.color)bar.append(swatch(Build.color||d.color,v=>{Build.color=v}));if(d.veh)bar.append(decoSel(Build.deco,v=>{Build.deco=v}));bar.append(btn('Terminer',()=>cancel(),'acid'))}
+  if(Build.placing){const d=CAT[Build.placing];bar.append(el('b',{},(Build.moving?'Déplacement : ':'Placement : ')+d.name));
+   /* sur écran tactile : pose à l'emplacement du fantôme, au centre */
+   if(matchMedia('(pointer:coarse)').matches)bar.append(btn('✔ Poser ici',()=>{const r=cvs.getBoundingClientRect();act(r.left+r.width/2,r.top+r.height/2)},'acid'));
+   bar.append(btn('⟲ 15°',()=>rotate(Math.PI/12)),btn('⟳ 90°',()=>rotate(-Math.PI/2)));
+   if(d.color)bar.append(swatch(Build.color||d.color,v=>{Build.color=v}));if(d.veh)bar.append(decoSel(Build.deco,v=>{Build.deco=v}));bar.append(btn('Terminer',()=>cancel()))}
   else if(Build.cable){bar.append(el('b',{},Build.from?'Depuis '+CAT[Build.from.type].name+' : touchez le second appareil':'Câblage : touchez le premier appareil'),el('span',{},'Rebrancher la même paire débranche.'),btn('Terminer',()=>cancel(),'acid'))}
   else if(it&&S.items.includes(it)){const d=CAT[it.type];bar.append(el('b',{},d.name),btn('Déplacer',grab),btn('⟲',()=>rotate(Math.PI/12)),btn('⟳ 90°',()=>rotate(-Math.PI/2)),btn('Retourner',()=>rotate(Math.PI)),btn('Dupliquer',duplicate),btn('Supprimer',del,'danger'));
    if(d.color)bar.append(swatch(it.color||d.color,v=>{snapshot();it.color=v;changed()}));if(d.role==='speaker')bar.append(btn('Peindre tous les '+d.name,()=>{snapshot();for(const o of S.items)if(o.type===it.type)o.color=it.color;changed()}));if(d.veh)bar.append(decoSel(it.deco,v=>{snapshot();it.deco=v;changed()}))}
@@ -1105,7 +1112,7 @@ const UI={cat:'son',tab:'dj',toastTimer:0,
     el('label',{class:'check'},el('input',{type:'checkbox',id:'magnet',checked:S.magnet,onchange:e=>{S.magnet=e.target.checked;scheduleSave()}}),'Aimant (coller aux voisins)'),
     h('Mes murs'),row(el('input',{id:'wallname',type:'text',maxlength:24,placeholder:'Nom du mur',class:'grow','aria-label':'Nom du mur'}),btn('Enregistrer',()=>{const n=$('wallname').value.trim()||'Mur '+(Object.keys(S.walls).length+1);this.toast(saveWall(n)?'Mur « '+n+' » enregistré.':'Aucune enceinte à enregistrer.');this.panel()})),
     ...Object.keys(S.walls).map(n=>row(el('span',{class:'grow'},n),btn('Poser',()=>{const d=forward(cam.mode==='orbit'?cam.yaw:cam.fy,0),o=cam.mode==='orbit'?cam.target:view.eye;let x=o[0],z=o[2];for(let k=0;k<40&&S.items.some(i=>!CAT[i.type].open&&Math.hypot(i.x-x,i.z-z)<4.5);k++){x-=d[0]*1.5;z-=d[2]*1.5}placeWall(n,x,z,Math.atan2(-d[0],-d[2]))}),btn('✕',()=>{delete S.walls[n];scheduleSave();this.panel()},'',{'aria-label':'Supprimer le mur'}))),
-    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 7'),h('Sauvegarde'),row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
+    row(btn('Revoir l’introduction',()=>Intro.start(),'grow')),p('Version du jeu : 8'),h('Sauvegarde'),row(btn('Sauvegarder',()=>this.toast(save()?'Construction sauvegardée sur cet appareil.':'Stockage local indisponible : utilisez le code.'),'grow'),btn('Recharger',()=>{let d;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}if(d&&loadData(d)){changed();this.toast('Sauvegarde rechargée.')}else this.toast('Aucune sauvegarde trouvée.')})),
     area,row(btn('Créer le code',()=>{area.value=JSON.stringify(saveData());area.select();navigator.clipboard?.writeText(area.value).then(()=>this.toast('Code copié.'),()=>{})},'grow'),btn('Charger le code',()=>{let ok=false;try{ok=loadData(JSON.parse(area.value))}catch(e){}if(ok){changed();applyQuality()}this.toast(ok?'Construction chargée.':'Code invalide.')},'grow')),
     h('Scène'),row(btn('Scène d’exemple',e=>{if(!armed){armed=true;e.target.textContent='Confirmer ?';return}cancel();defaultScene();focusWall()},'grow'),btn('Terrain vide',e=>{if(!e.target.dataset.a){e.target.dataset.a=1;e.target.textContent='Confirmer ?';return}cancel();snapshot();S.items=[];S.links=[];changed()},'danger grow')),
     h('Commandes'),el('dl',{},...[['Clavier','ZQSD / flèches : bouger · Espace / C : monter, descendre · Maj : vite · R : tourner · F : retourner · A / E : tourner la vue (à pied, E : utiliser) · Maj + glisser : décaler · G : déplacer · V : dupliquer · Suppr : supprimer · Ctrl+Z : annuler · 1 2 3 : caméras · P : fête · Échap : terminer'],['Souris','Glisser : tourner · clic droit glissé : décaler · molette : zoom · clic : poser ou choisir · double-clic à pied : capturer la souris'],['Tactile','Manche : avancer · un doigt : tourner · deux doigts : zoom · toucher : poser ou choisir'],['Manette','Sticks : bouger, regarder · A : poser, choisir · B : terminer · X : supprimer · Y : dupliquer · LB/RB : tourner · LT/RT : descendre, monter · croix : catalogue · Vue : caméra · Menu : fête · L3 : déplacer']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)])))}
@@ -1167,7 +1174,7 @@ function bindInput(){
  cvs.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse=[e.clientX,e.clientY];if(locked()){look(e.movementX,e.movementY);return}const p=pointers.get(e.pointerId);if(!p)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(pointers.size===2){const[a,b]=[...pointers.values()],o=a===p?b:a,before=Math.hypot(p.x-o.x,p.y-o.y),after=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(cam.mode==='orbit')zoom(before/Math.max(after,1));else move(0,(after-before)*.01,0,1)}
-  else{if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>7)p.moved=true;if(p.moved){if((p.button>0||e.shiftKey)&&cam.mode==='orbit')move(-dx*.0016,dy*.0016,0,1);else look(dx,dy)}}
+  else{if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>(e.pointerType==='mouse'?7:18))p.moved=true;if(p.moved){if((p.button>0||e.shiftKey)&&cam.mode==='orbit')move(-dx*.0016,dy*.0016,0,1);else look(dx,dy)}}
   p.x=e.clientX;p.y=e.clientY});
  const up=e=>{const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);if(p&&!p.moved&&p.button===0&&e.type==='pointerup')act(e.clientX,e.clientY)};
  cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
@@ -1195,6 +1202,8 @@ function pollPad(dt){let g=null;try{g=[...(navigator.getGamepads?.()||[])].find(
 
 /* ---------- démarrage ---------- */
 function boot(restored){
+ /* une panne doit se voir, pour pouvoir la signaler */
+ addEventListener('error',e=>{if($('toast')&&e.message)UI.toast('Erreur : '+e.message+' (ligne '+e.lineno+')')});
  cvs=$('c');
  try{R=new Renderer(cvs);buildWorld();buildPeople()}catch(e){$('welcome').hidden=false;$('welcome').querySelector('p').textContent='Impossible de démarrer la 3D : '+e.message+'. Activez l’accélération matérielle ou essayez Chrome à jour.';$('enter').hidden=true;console.error(e);return}
  Sound.onChange=()=>{UI.panel();scheduleSave()};Sound.message=m=>UI.toast(m);
