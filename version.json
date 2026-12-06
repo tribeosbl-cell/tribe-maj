@@ -1,6 +1,6 @@
 {
- "version": 27,
+ "version": 28,
  "app": 1,
- "sha256": "a15182a6a4fddde6c0ac74977680b077eb4ae46e4a1c0952e1a9408e40c73355",
- "notes": "V27 : le fourgon reçoit bagages sur la galerie, 4 phares de toit, pare-buffle avec treuil et antibrouillards."
+ "sha256": "43a01d983932ad12e6f681ec97e2d5734344e302250a941dfb33d1086fad1a8d",
+ "notes": "V28 : nouveau fourgon de départ mid-poly texturé (roues, portes, rétros, galerie, pare-buffle), champs en sillons, son coupé en arrière-plan."
 }
