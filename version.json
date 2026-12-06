@@ -1,6 +1,6 @@
 {
- "version": 6,
+ "version": 7,
  "app": 1,
- "sha256": "323cddda7ce0e85ac1ebc569dad54abd4ed31cc5c1927b855f4a1d61d9be1377",
- "notes": "Introduction animée au lancement."
+ "sha256": "a2f6d0827486cf187fceeec04be59f5ab7916bf2a7d4cb2f78e69891959422e4",
+ "notes": "Graphismes plus réalistes : lumière, sol, ciel, arbres, ombres et teufeurs articulés."
 }
