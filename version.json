@@ -1,6 +1,6 @@
 {
- "version": 12,
+ "version": 13,
  "app": 1,
- "sha256": "61fa1d69aae627d7d0b88aeed7a51151398b6c01230f43594da9da70145effa0",
- "notes": "Trois terrains (garage, forêt, hangar), déblocage par niveau, quatre nouvelles missions."
+ "sha256": "4656d3c0a72155f1ad4e209d94bd122744e16e8904fcc137dc16668dd0093fa6",
+ "notes": "Prenez la route en camion : explorez la région, découvrez des spots, inspectez-les. Carte, GPS et carnet de repérage."
 }
