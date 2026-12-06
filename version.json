@@ -1,6 +1,6 @@
 {
- "version": 21,
+ "version": 22,
  "app": 1,
- "sha256": "a21182700d3f068a2da074da982f49474b4053491d52bf4beddba0d4afcbbc8d",
- "notes": "Version 21 : introduction filmée corrigée (plus de formes flottantes dans le ciel, plus de second fourgon)"
+ "sha256": "cd29f5e3b7fbd85023887db1696d74a6d95981f4c77383d04660ef9f1c81321a",
+ "notes": "Version 22 : platines posées sur la table de régie, ombres de contact"
 }
