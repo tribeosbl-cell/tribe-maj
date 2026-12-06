@@ -1,6 +1,6 @@
 {
- "version": 11,
+ "version": 12,
  "app": 1,
- "sha256": "30154390ad80579fb63c150bf4f65bf046b2599c8e255e72bc4d2bd0a7a7c6cf",
- "notes": "Nouveaux graphismes (forêt, terre, câbles au sol, lumières) et fenêtre de mission réductible."
+ "sha256": "61fa1d69aae627d7d0b88aeed7a51151398b6c01230f43594da9da70145effa0",
+ "notes": "Trois terrains (garage, forêt, hangar), déblocage par niveau, quatre nouvelles missions."
 }
