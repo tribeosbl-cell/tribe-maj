@@ -1,6 +1,6 @@
 {
- "version": 8,
+ "version": 10,
  "app": 1,
- "sha256": "aa688b1ef0415edd1e5957b01f57c4e6a6d47c22d24cfe04af07c51312f6e2b1",
- "notes": "Pose des enceintes au doigt : bouton Poser ici, toucher plus tolérant, aperçu bien visible."
+ "sha256": "273e26b83ff4756edcf9e38fd9bb0ea1d21f6b8fe042b5581c221723570cb695",
+ "notes": "Menu principal, mode histoire : prologue au garage, 5 missions, XP. Sandbox conservé."
 }
